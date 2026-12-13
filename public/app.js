@@ -56,14 +56,14 @@ function startTimer(duration){
  timerId=setInterval(()=>{seconds--;$('#timer').textContent=formatTime(Math.max(0,seconds));if(seconds<=0){clearInterval(timerId);if(mode==='guess'){if(isHost)send({type:'end-round'});}else if(!mySubmitted)submitArtwork();}},1000);
 }
 function beginGuessRound(data){
- mode='guess';$('#guessInput').disabled=false;$('#sendGuess').disabled=false;turn=data.turn;drawerId=data.drawerId;secret=data.secret||'';roundEnded=false;mySubmitted=false;
+ mode='guess';$('#guessChat').classList.remove('hidden');$('#guessChatList').innerHTML='';$('#guessInput').disabled=false;$('#sendGuess').disabled=false;turn=data.turn;drawerId=data.drawerId;secret=data.secret||'';roundEnded=false;mySubmitted=false;
  $('#gamePanel').classList.remove('hidden');$('#votePanel').classList.add('hidden');$('#modeLabel').textContent='ارسم وخمّن';$('#feedback').textContent='';$('#guessInput').value='';clearBoard();
  if(data.scores){score=data.scores[playerId]||0;}
  updateTurnUI();startTimer(data.duration);
  $$$('.mode-card').forEach(x=>x.classList.toggle('selected',x.dataset.mode==='guess'));
 }
 function beginCreative(data){
- mode='create';roundEnded=false;mySubmitted=false;secret='';creativeGallery=[];selectedVote=null;score=data.scores?.[playerId]||0;$('#score').textContent=score.toLocaleString('ar-SA');
+ mode='create';$('#guessChat').classList.add('hidden');roundEnded=false;mySubmitted=false;secret='';creativeGallery=[];selectedVote=null;score=data.scores?.[playerId]||0;$('#score').textContent=score.toLocaleString('ar-SA');
  $('#gamePanel').classList.remove('hidden');$('#votePanel').classList.add('hidden');$('#modeLabel').textContent='ارسم وطبّق';$('#feedback').textContent='كل لاعب يرسم في لوحته الخاصة، وبعدها تظهر الرسومات للجميع للتقييم.';$('#promptBox').classList.remove('hidden');$('#promptCaption').textContent='موضوع الجولة';$('#prompt').textContent=data.prompt||'ارسموا نفس الفكرة';clearBoard();
  $('#turnTitle').textContent='ارسم وطبّق — لوحتك الخاصة';$('#guessInput').classList.add('hidden');$('#sendGuess').classList.add('hidden');$('#finishTurn').classList.remove('hidden');$('#finishTurn').textContent='تسليم الرسم';$('#finishTurn').disabled=false;$('#canvasHint').textContent='ارسم في مساحتك الخاصة ✨';
  $$$('.mode-card').forEach(x=>x.classList.toggle('selected',x.dataset.mode==='create'));startTimer(data.duration);
@@ -83,6 +83,24 @@ function showGallery(gallery){
  });
  $('#votePanel').scrollIntoView({behavior:'smooth',block:'start'});
 }
+function renderGuessTyping(data){
+ const list=$('#guessChatList');if(!list)return;
+ const id=String(data.playerId||'');
+ let row=list.querySelector('[data-typing-player="'+id+'"]');
+ if(!data.text){if(row)row.remove();return;}
+ if(!row){row=document.createElement('div');row.className='guess-chat-row typing';row.dataset.typingPlayer=id;const name=document.createElement('b');name.className='guess-chat-name';const msg=document.createElement('span');msg.className='guess-chat-text';row.append(name,msg);list.append(row);}
+ row.querySelector('.guess-chat-name').textContent=(data.name||'لاعب')+' :';
+ row.querySelector('.guess-chat-text').textContent=data.text;
+ list.scrollTop=list.scrollHeight;
+}
+function addGuessMessage(data){
+ const list=$('#guessChatList');if(!list)return;
+ const pending=list.querySelector('[data-typing-player="'+String(data.playerId||'')+'"]');if(pending)pending.remove();
+ const row=document.createElement('div');row.className='guess-chat-row';
+ const name=document.createElement('b');name.className='guess-chat-name';name.textContent=(data.name||'لاعب')+' :';
+ const msg=document.createElement('span');msg.className='guess-chat-text';msg.textContent=data.text||'';
+ row.append(name,msg);list.append(row);list.scrollTop=list.scrollHeight;
+}
 function connectRoom(code){
  if(socket)socket.close();
  const scheme=location.protocol==='https:'?'wss:':'ws:';
@@ -92,6 +110,8 @@ function connectRoom(code){
   let d;try{d=JSON.parse(event.data)}catch{return}
   if(d.type==='welcome'){room=d.code;playerId=d.playerId;isHost=!!d.isHost;score=d.scores?.[playerId]||0;$('#score').textContent=score.toLocaleString('ar-SA');players=d.players||[];roomHostId=players[0]?.id||null;$('#roomCard').classList.remove('hidden');$('#roomCodeDisplay').textContent=room;renderPlayers();setStatus(isHost?'أنت مضيف الغرفة. اختر نمط اللعب بعد اكتمال اللاعبين.':'انضممت للغرفة. انتظر المضيف لبدء اللعب.');}
   if(d.type==='players'){players=d.players||[];roomHostId=d.hostId||roomHostId;isHost=roomHostId===playerId;renderPlayers();setStatus('اللاعبون في الغرفة: '+players.length+' / 4');}
+  if(d.type==='guess-typing')renderGuessTyping(d);
+  if(d.type==='guess-message')addGuessMessage(d);
   if(d.type==='stroke'){ctx.save();ctx.strokeStyle=d.tool==='eraser'?'#fff':d.color;ctx.lineWidth=d.width;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(d.x1,d.y1);ctx.lineTo(d.x2,d.y2);ctx.stroke();ctx.restore();}
   if(d.type==='clear'){ctx.clearRect(0,0,canvas.width,canvas.height);save();}
   if(d.type==='round'){players=d.players||players;mode='guess';beginGuessRound(d);$('#gamePanel').scrollIntoView({behavior:'smooth',block:'start'});}
@@ -139,6 +159,7 @@ $('#finishTurn').onclick=()=>{
  if(mode==='create'&&roundEnded){if(isHost)send({type:'start-game',mode:'create',duration:Number($('#roundDuration').value)||120,words});return;}
  if(mode==='guess'&&isHost&&roundEnded){$('#guessInput').disabled=false;$('#sendGuess').disabled=false;send({type:'next-turn',words});}
 };
+$('#guessInput').addEventListener('input',()=>{if(mode==='guess'&&!roundEnded&&playerId!==drawerId)send({type:'guess-typing',text:$('#guessInput').value});});
 $('#sendGuess').onclick=()=>{const val=$('#guessInput').value.trim();if(!val)return;send({type:'guess',text:val});$('#guessInput').value='';};
 $('#guessInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#sendGuess').click()});
 $('#submitVote').onclick=()=>{if(!selectedVote)return;send({type:'vote',targetId:selectedVote});$('#submitVote').disabled=true;$('#voteResult').textContent='تم إرسال تصويتك بسرية.';$('#voteResult').classList.remove('hidden');};
