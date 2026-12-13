@@ -86,14 +86,13 @@ function beginCreative(data){
 function showGallery(gallery){
  clearInterval(timerId);roundEnded=true;$('#finishTurn').classList.add('hidden');creativeGallery=gallery||[];$('#votePanel').classList.remove('hidden');$('#artGrid').innerHTML='';
  $('#voteResult').classList.add('hidden');$('#voteResult').textContent='';$('#submitVote').disabled=true;selectedVote=null;
- $('#votePanel .vote-intro').textContent='شاهدوا كل الرسومات. اختر رسمة واحدة للتصويت، ولا يمكنك التصويت لرسومتك.';
+ $('#votePanel .vote-intro').textContent='شاهدوا كل الرسومات. اختر الرسمة التي أعجبتك، ويحق لك التصويت لرسمة نفسك.';
  creativeGallery.forEach(item=>{
   const card=document.createElement('button');card.className='art-option';card.dataset.id=item.id;
   const img=document.createElement('img');img.src=item.image;img.alt='رسمة مجهولة';img.style.cssText='width:100%;display:block;border-radius:9px;background:#fff';
   const label=document.createElement('span');label.textContent=item.id===playerId?'رسمتك':'رسمة '+(creativeGallery.indexOf(item)+1).toLocaleString('ar-SA');
   card.append(img,label);
-  if(item.id===playerId){card.disabled=true;card.style.opacity='.65';}
-  else card.onclick=()=>{selectedVote=item.id;$$$('.art-option').forEach(x=>x.classList.toggle('chosen',x===card));$('#submitVote').disabled=false;};
+  card.onclick=()=>{selectedVote=item.id;$$('.art-option').forEach(x=>x.classList.toggle('chosen',x===card));$('#submitVote').disabled=false;};
   $('#artGrid').append(card);
  });
  $('#votePanel').scrollIntoView({behavior:'smooth',block:'start'});
