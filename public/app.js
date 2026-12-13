@@ -23,8 +23,8 @@ $('#shapeMenuBtn').onclick=()=>{const menu=$('#shapeMenu'),open=menu.classList.c
 save();$$('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;$$('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));canvas.style.cursor=tool==='pan'?'grab':tool==='text'?'text':'crosshair'});
 $$('.swatch').forEach(b=>b.onclick=()=>{color=b.dataset.color;$$('.swatch').forEach(x=>x.classList.toggle('active',x===b))});$('#customColor').oninput=e=>{color=e.target.value;$$('.swatch').forEach(x=>x.classList.remove('active'))};
 $('#brushSize').oninput=e=>{size=+e.target.value;$('#sizeValue').textContent=size.toLocaleString('ar-SA')};
-$('#undo').onclick=()=>{if(history.length>1){redoStack.push(history.pop());snapshot()}};
-$('#redo').onclick=()=>{if(redoStack.length){const s=redoStack.pop();history.push(s);restore(s)}};
+$('#undo').onclick=()=>{if(!canDraw())return;if(history.length>1){redoStack.push(history.pop());snapshot()}};
+$('#redo').onclick=()=>{if(!canDraw())return;if(redoStack.length){const s=redoStack.pop();history.push(s);restore(s)}};
 $('#clearCanvas').onclick=()=>{if(!canDraw())return;save();ctx.clearRect(0,0,canvas.width,canvas.height);save();if(mode==='guess'&&socket&&socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:'clear'}))};
 function setZoom(value){zoom=Math.max(.5,Math.min(2.5,value));canvas.style.width=(100*zoom)+'%';$('#zoomRange').value=Math.round(zoom*100);$('#zoomValue').textContent=Math.round(zoom*100).toLocaleString('ar-SA')+'٪'}
 $('#zoomIn').onclick=()=>setZoom(zoom+.1);$('#zoomOut').onclick=()=>setZoom(zoom-.1);$('#zoomRange').oninput=e=>setZoom(+e.target.value/100);$('#resetZoom').onclick=()=>{setZoom(1);shell.scrollTo({left:0,top:0,behavior:'smooth'})};
