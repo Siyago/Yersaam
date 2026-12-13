@@ -65,7 +65,7 @@ function beginGuessRound(data){
 function beginCreative(data){
  mode='create';roundEnded=false;mySubmitted=false;secret='';creativeGallery=[];selectedVote=null;
  $('#gamePanel').classList.remove('hidden');$('#votePanel').classList.add('hidden');$('#modeLabel').textContent='ارسم وطبّق';$('#feedback').textContent='كل لاعب يرسم في لوحته الخاصة، وبعدها تظهر الرسومات للجميع للتقييم.';$('#promptBox').classList.remove('hidden');$('#promptCaption').textContent='موضوع الجولة';$('#prompt').textContent=data.prompt||'ارسموا نفس الفكرة';clearBoard();
- $('#turnTitle').textContent='ارسم وطبّق — لوحتك الخاصة';$('#promptBox').classList.add('hidden');$('#guessInput').classList.add('hidden');$('#sendGuess').classList.add('hidden');$('#finishTurn').classList.remove('hidden');$('#finishTurn').textContent='تسليم الرسم';$('#finishTurn').disabled=false;$('#canvasHint').textContent='ارسم في مساحتك الخاصة ✨';
+ $('#turnTitle').textContent='ارسم وطبّق — لوحتك الخاصة';$('#guessInput').classList.add('hidden');$('#sendGuess').classList.add('hidden');$('#finishTurn').classList.remove('hidden');$('#finishTurn').textContent='تسليم الرسم';$('#finishTurn').disabled=false;$('#canvasHint').textContent='ارسم في مساحتك الخاصة ✨';
  $$('.mode-card').forEach(x=>x.classList.toggle('selected',x.dataset.mode==='create'));startTimer(data.duration);
 }
 function showGallery(gallery){
@@ -78,7 +78,7 @@ function showGallery(gallery){
   const label=document.createElement('span');label.textContent=item.id===playerId?'رسمتك — لا تصوّت لنفسك':'رسمة '+(creativeGallery.indexOf(item)+1).toLocaleString('ar-SA');
   card.append(img,label);
   if(item.id===playerId){card.disabled=true;card.style.opacity='.65';}
-  else card.onclick=()=>{selectedVote=item.id;$$('.art-option').forEach(x=>x.classList.toggle('chosen',x===card));$('#submitVote').disabled=false;};
+  else card.onclick=()=>{selectedVote=item.id;$$$('.art-option').forEach(x=>x.classList.toggle('chosen',x===card));$('#submitVote').disabled=false;};
   $('#artGrid').append(card);
  });
  $('#votePanel').scrollIntoView({behavior:'smooth',block:'start'});
@@ -103,7 +103,7 @@ function connectRoom(code){
   if(d.type==='wrong-guess')$('#feedback').textContent='مو هي! جرّب مرة ثانية 😄';
   if(d.type==='round-ended'){clearInterval(timerId);roundEnded=true;$('#guessInput').disabled=true;$('#sendGuess').disabled=true;$('#feedback').textContent='انتهى الوقت!';$('#finishTurn').classList.toggle('hidden',!isHost);$('#finishTurn').textContent='الدور التالي';}
   if(d.type==='vote-recorded'){$('#voteResult').textContent='تم تسجيل تصويتك! ننتظر بقية اللاعبين.';$('#voteResult').classList.remove('hidden');$('#submitVote').disabled=true;}
-  if(d.type==='vote-results'){$('#finishTurn').classList.toggle('hidden',!isHost);const entries=Object.entries(d.counts||{}).sort((a,b)=>b[1]-a[1]);const best=entries.length?entries[0][1]:0;const winners=entries.filter(x=>x[1]===best).map(([id])=>players.find(p=>p.id===id)?.name||'لاعب');$('#voteResult').textContent='انتهى التصويت! الفائز: '+(winners.join(' و ')||'لا يوجد')+' — '+best+' أصوات. '+entries.map(([id,n])=>(players.find(p=>p.id===id)?.name||'لاعب')+': '+n+' صوت').join(' · ')+' | النقاط: '+players.map(p=>p.name+' '+(d.scores?.[p.id]||0)).join(' · ');$('#voteResult').classList.remove('hidden');$('#submitVote').disabled=true;$('.art-option').forEach(card=>{const p=players.find(x=>x.id===card.dataset.id),n=d.counts?.[card.dataset.id]||0;const label=card.querySelector('span');if(label)label.textContent=(p?.name||'لاعب')+' — '+n+' أصوات';});score=d.scores?.[playerId]||score;$('#score').textContent=score.toLocaleString('ar-SA');$('#finishTurn').textContent='جولة إبداع جديدة';$('#finishTurn').disabled=false;}
+  if(d.type==='vote-results'){$('#finishTurn').classList.toggle('hidden',!isHost);const entries=Object.entries(d.counts||{}).sort((a,b)=>b[1]-a[1]);const best=entries.length?entries[0][1]:0;const winners=entries.filter(x=>x[1]===best).map(([id])=>players.find(p=>p.id===id)?.name||'لاعب');$('#voteResult').textContent='انتهى التصويت! الفائز: '+(winners.join(' و ')||'لا يوجد')+' — '+best+' أصوات. '+entries.map(([id,n])=>(players.find(p=>p.id===id)?.name||'لاعب')+': '+n+' صوت').join(' · ')+' | النقاط: '+players.map(p=>p.name+' '+(d.scores?.[p.id]||0)).join(' · ');$('#voteResult').classList.remove('hidden');$('#submitVote').disabled=true;$$('.art-option').forEach(card=>{const p=players.find(x=>x.id===card.dataset.id),n=d.counts?.[card.dataset.id]||0;const label=card.querySelector('span');if(label)label.textContent=(p?.name||'لاعب')+' — '+n+' أصوات';});score=d.scores?.[playerId]||score;$('#score').textContent=score.toLocaleString('ar-SA');$('#finishTurn').textContent='جولة إبداع جديدة';$('#finishTurn').disabled=false;}
  });
  socket.addEventListener('close',()=>{setStatus('انقطع الاتصال بالغرفة. تأكد من الرمز وحاول مجددًا.');$('#joinRoom').disabled=false;});
  socket.addEventListener('error',()=>{setStatus('فشل الاتصال بالغرفة. تأكد أن الغرفة موجودة وأن النشر اكتمل.');$('#joinRoom').disabled=false;});
