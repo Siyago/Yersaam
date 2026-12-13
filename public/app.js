@@ -94,8 +94,10 @@ function connectRoom(code){
   if(d.type==='players'){players=d.players||[];roomHostId=d.hostId||roomHostId;isHost=roomHostId===playerId;renderPlayers();setStatus('اللاعبون في الغرفة: '+players.length+' / 4');}
   if(d.type==='stroke'){ctx.save();ctx.strokeStyle=d.tool==='eraser'?'#fff':d.color;ctx.lineWidth=d.width;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(d.x1,d.y1);ctx.lineTo(d.x2,d.y2);ctx.stroke();ctx.restore();}
   if(d.type==='clear'){ctx.clearRect(0,0,canvas.width,canvas.height);save();}
-  if(d.type==='round'){players=d.players||players;mode='guess';beginGuessRound(d);}
-  if(d.type==='creative-start'){players=d.players||players;beginCreative(d);}
+  if(d.type==='round'){players=d.players||players;mode='guess';beginGuessRound(d);$('#gamePanel').scrollIntoView({behavior:'smooth',block:'start'});}
+  if(d.type==='creative-start'){players=d.players||players;beginCreative(d);$('#gamePanel').scrollIntoView({behavior:'smooth',block:'start'});}
+  if(d.type==='start-error'){setStatus(d.message||'تعذر بدء الجولة.');$('.mode-card').forEach(x=>x.disabled=false);}
+  if(d.type==='start-accepted'){setStatus('بدأت الجولة عند جميع اللاعبين.');}
   if(d.type==='creative-state'){players=d.players||players;beginCreative(d);mySubmitted=(d.submitted||[]).includes(playerId);if(mySubmitted){$('#finishTurn').classList.add('hidden');$('#feedback').textContent='تم تسليم رسمتك — ننتظر بقية اللاعبين.';}}
   if(d.type==='creative-progress'){$('#feedback').textContent='تم تسليم '+d.submitted+' من '+d.total+' رسومات.';}
   if(d.type==='gallery')showGallery(d.gallery);
@@ -115,8 +117,10 @@ $$('.mode-card').forEach(b=>b.onclick=()=>{
  if(!socket||socket.readyState!==WebSocket.OPEN){setStatus('أنشئ غرفة أو انضم لغرفة أولاً.');return}
  if(!isHost){setStatus('المضيف هو من يختار نمط اللعب ويبدأ الجولة.');return}
  const next=b.dataset.mode,duration=Number($('#roundDuration').value)||120;
+ $('.mode-card').forEach(x=>x.disabled=true);
+ setStatus('جاري بدء الجولة وإرسالها لجميع اللاعبين...');
  send({type:'start-game',mode:next,duration,words});
- $('#gamePanel').classList.remove('hidden');$('#gamePanel').scrollIntoView({behavior:'smooth',block:'start'});
+ setTimeout(()=>$('.mode-card').forEach(x=>x.disabled=false),4000);
 });
 function submitArtwork(){
  if(mode!=='create'||mySubmitted||!canDraw())return;
