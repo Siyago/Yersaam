@@ -35,9 +35,9 @@ export class Room{
   room.players.push({id:playerId,name});if(!room.hostId)room.hostId=playerId;
   if(room.scores[playerId]===undefined)room.scores[playerId]=0;
   await this.ctx.storage.put("room",room);
-  this.send(server,{type:"welcome",code:room.code,playerId,isHost:room.hostId===playerId,players:room.players,mode:room.mode,started:room.round>0});
+  this.send(server,{type:"welcome",code:room.code,playerId,isHost:room.hostId===playerId,players:room.players,mode:room.mode,started:room.round>0,scores:room.scores});
   this.broadcast({type:"players",players:room.players,hostId:room.hostId});
-  if(room.round>0){if(room.mode==="guess"){await this.sendRound(room,server);if(room.roundEnded)this.send(server,{type:"round-ended",reason:"ended"});}else if(room.roundEnded){const gallery=room.gallery?.length?room.gallery:this.galleryFor(room);this.send(server,{type:"gallery",gallery});}else this.send(server,{type:"creative-state",submitted:Object.keys(room.artworks||{}),players:room.players,duration:room.duration,prompt:room.prompt,scores:room.scores});}
+  if(room.round>0){if(room.mode==="guess"){await this.sendRound(room,server);if(room.roundEnded)this.send(server,{type:"round-ended",reason:"ended"});}else if(room.roundEnded){const gallery=room.gallery?.length?room.gallery:this.galleryFor(room);this.send(server,{type:"gallery",gallery});if(room.voteClosed)this.send(server,{type:"vote-results",counts:room.voteCounts||{},scores:room.scores,players:room.players});}else this.send(server,{type:"creative-state",submitted:Object.keys(room.artworks||{}),players:room.players,duration:room.duration,prompt:room.prompt,scores:room.scores});}
   return new Response(null,{status:101,webSocket:client});
  }
  async webSocketMessage(ws,message){
@@ -79,7 +79,7 @@ export class Room{
   }
   if(d.type==="vote"&&room.mode==="create"&&room.roundEnded&&!room.voteClosed&&room.artworks[d.targetId]&&d.targetId!==a.playerId&&!room.votes[a.playerId]){
    room.votes[a.playerId]=d.targetId;await this.ctx.storage.put("room",room);
-   if(room.players.every(p=>room.votes[p.id])){const counts={};Object.values(room.votes).forEach(id=>counts[id]=(counts[id]||0)+1);for(const [id,n] of Object.entries(counts))room.scores[id]=(room.scores[id]||0)+n*5;room.voteClosed=true;await this.ctx.storage.put("room",room);this.broadcast({type:"vote-results",counts,scores:room.scores,players:room.players});}
+   if(room.players.every(p=>room.votes[p.id])){const counts={};Object.values(room.votes).forEach(id=>counts[id]=(counts[id]||0)+1);for(const [id,n] of Object.entries(counts))room.scores[id]=(room.scores[id]||0)+n*5;room.voteClosed=true;room.voteCounts=counts;await this.ctx.storage.put("room",room);this.broadcast({type:"vote-results",counts,scores:room.scores,players:room.players});}
    else this.send(ws,{type:"vote-recorded"});return;
   }
  }
