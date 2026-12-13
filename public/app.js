@@ -63,7 +63,7 @@ function beginGuessRound(data){
  $$('.mode-card').forEach(x=>x.classList.toggle('selected',x.dataset.mode==='guess'));
 }
 function beginCreative(data){
- mode='create';roundEnded=false;mySubmitted=false;secret='';creativeGallery=[];selectedVote=null;
+ mode='create';roundEnded=false;mySubmitted=false;secret='';creativeGallery=[];selectedVote=null;score=data.scores?.[playerId]||0;$('#score').textContent=score.toLocaleString('ar-SA');
  $('#gamePanel').classList.remove('hidden');$('#votePanel').classList.add('hidden');$('#modeLabel').textContent='ارسم وطبّق';$('#feedback').textContent='كل لاعب يرسم في لوحته الخاصة، وبعدها تظهر الرسومات للجميع للتقييم.';$('#promptBox').classList.remove('hidden');$('#promptCaption').textContent='موضوع الجولة';$('#prompt').textContent=data.prompt||'ارسموا نفس الفكرة';clearBoard();
  $('#turnTitle').textContent='ارسم وطبّق — لوحتك الخاصة';$('#guessInput').classList.add('hidden');$('#sendGuess').classList.add('hidden');$('#finishTurn').classList.remove('hidden');$('#finishTurn').textContent='تسليم الرسم';$('#finishTurn').disabled=false;$('#canvasHint').textContent='ارسم في مساحتك الخاصة ✨';
  $$('.mode-card').forEach(x=>x.classList.toggle('selected',x.dataset.mode==='create'));startTimer(data.duration);
