@@ -75,7 +75,7 @@ export class Room{
   if(d.type==="guess"&&room.mode==="guess"&&room.players[room.turn]?.id!==a.playerId&&!room.roundEnded){
    const guess=String(d.text||"").trim().slice(0,50);if(!guess)return;
    this.broadcast({type:"guess-message",playerId:a.playerId,name:player?.name||"لاعب",text:guess});
-   if(norm(guess)===norm(room.secret)){room.roundEnded=true;room.scores[a.playerId]=(room.scores[a.playerId]||0)+10;await this.ctx.storage.put("room",room);this.broadcast({type:"correct-guess",playerId:a.playerId,player:player?.name||"لاعب",earned:10,scores:room.scores,round:room.round});}
+   if(norm(guess)===norm(room.secret)){room.roundEnded=true;room.scores[a.playerId]=(room.scores[a.playerId]||0)+10;await this.ctx.storage.put("room",room);this.broadcast({type:"correct-guess",playerId:a.playerId,player:player?.name||"لاعب",answer:room.secret,earned:10,scores:room.scores,round:room.round});}
    else this.send(ws,{type:"wrong-guess"});return;
   }
   if(d.type==="creative-submit"&&room.mode==="create"&&!room.roundEnded&&!room.artworks[a.playerId]){
