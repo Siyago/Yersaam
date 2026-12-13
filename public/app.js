@@ -91,11 +91,12 @@ function connectRoom(code){
  socket.addEventListener('message',event=>{
   let d;try{d=JSON.parse(event.data)}catch{return}
   if(d.type==='welcome'){room=d.code;playerId=d.playerId;isHost=!!d.isHost;players=d.players||[];roomHostId=players[0]?.id||null;$('#roomCard').classList.remove('hidden');$('#roomCodeDisplay').textContent=room;renderPlayers();setStatus(isHost?'أنت مضيف الغرفة. اختر نمط اللعب بعد اكتمال اللاعبين.':'انضممت للغرفة. انتظر المضيف لبدء اللعب.');}
-  if(d.type==='players'){players=d.players||[];roomHostId=d.hostId||roomHostId;renderPlayers();setStatus('اللاعبون في الغرفة: '+players.length+' / 4');}
+  if(d.type==='players'){players=d.players||[];roomHostId=d.hostId||roomHostId;isHost=roomHostId===playerId;renderPlayers();setStatus('اللاعبون في الغرفة: '+players.length+' / 4');}
   if(d.type==='stroke'){ctx.save();ctx.strokeStyle=d.tool==='eraser'?'#fff':d.color;ctx.lineWidth=d.width;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(d.x1,d.y1);ctx.lineTo(d.x2,d.y2);ctx.stroke();ctx.restore();}
   if(d.type==='clear'){ctx.clearRect(0,0,canvas.width,canvas.height);save();}
   if(d.type==='round'){players=d.players||players;mode='guess';beginGuessRound(d);}
   if(d.type==='creative-start'){players=d.players||players;beginCreative(d);}
+  if(d.type==='creative-state'){players=d.players||players;beginCreative(d);mySubmitted=(d.submitted||[]).includes(playerId);if(mySubmitted){$('#finishTurn').classList.add('hidden');$('#feedback').textContent='تم تسليم رسمتك — ننتظر بقية اللاعبين.';}}
   if(d.type==='creative-progress'){$('#feedback').textContent='تم تسليم '+d.submitted+' من '+d.total+' رسومات.';}
   if(d.type==='gallery')showGallery(d.gallery);
   if(d.type==='correct-guess'){clearInterval(timerId);roundEnded=true;score=d.scores?.[playerId]||score;$('#feedback').textContent='🎉 '+d.player+' عرف الكلمة أولًا وحصل على '+d.earned+' نقاط!';$('#score').textContent=score.toLocaleString('ar-SA');$('#guessInput').disabled=true;$('#sendGuess').disabled=true;$('#finishTurn').classList.toggle('hidden',!isHost);$('#finishTurn').textContent='الدور التالي';}
