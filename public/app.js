@@ -90,7 +90,7 @@ function connectRoom(code){
  socket.addEventListener('open',()=>{setStatus('اتصلت بالغرفة، ننتظر تأكيد الدخول...');$('#joinRoom').disabled=false;});
  socket.addEventListener('message',event=>{
   let d;try{d=JSON.parse(event.data)}catch{return}
-  if(d.type==='welcome'){room=d.code;playerId=d.playerId;isHost=!!d.isHost;players=d.players||[];roomHostId=players[0]?.id||null;$('#roomCard').classList.remove('hidden');$('#roomCodeDisplay').textContent=room;renderPlayers();setStatus(isHost?'أنت مضيف الغرفة. اختر نمط اللعب بعد اكتمال اللاعبين.':'انضممت للغرفة. انتظر المضيف لبدء اللعب.');}
+  if(d.type==='welcome'){room=d.code;playerId=d.playerId;isHost=!!d.isHost;score=d.scores?.[playerId]||0;$('#score').textContent=score.toLocaleString('ar-SA');players=d.players||[];roomHostId=players[0]?.id||null;$('#roomCard').classList.remove('hidden');$('#roomCodeDisplay').textContent=room;renderPlayers();setStatus(isHost?'أنت مضيف الغرفة. اختر نمط اللعب بعد اكتمال اللاعبين.':'انضممت للغرفة. انتظر المضيف لبدء اللعب.');}
   if(d.type==='players'){players=d.players||[];roomHostId=d.hostId||roomHostId;isHost=roomHostId===playerId;renderPlayers();setStatus('اللاعبون في الغرفة: '+players.length+' / 4');}
   if(d.type==='stroke'){ctx.save();ctx.strokeStyle=d.tool==='eraser'?'#fff':d.color;ctx.lineWidth=d.width;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(d.x1,d.y1);ctx.lineTo(d.x2,d.y2);ctx.stroke();ctx.restore();}
   if(d.type==='clear'){ctx.clearRect(0,0,canvas.width,canvas.height);save();}
