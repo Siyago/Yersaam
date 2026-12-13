@@ -37,7 +37,7 @@ export class Room{
   await this.ctx.storage.put("room",room);
   this.send(server,{type:"welcome",code:room.code,playerId,isHost:room.hostId===playerId,players:room.players,mode:room.mode,started:room.round>0});
   this.broadcast({type:"players",players:room.players,hostId:room.hostId});
-  if(room.round>0){if(room.mode==="guess")await this.sendRound(room);else this.send(server,{type:"creative-state",submitted:Object.keys(room.artworks||{}),players:room.players});}
+  if(room.round>0){if(room.mode==="guess")await this.sendRound(room);else if(room.roundEnded){const gallery=room.players.filter(p=>room.artworks[p.id]).map((p,i)=>({id:p.id,name:p.name,image:room.artworks[p.id],index:i}));this.send(server,{type:"gallery",gallery});}else this.send(server,{type:"creative-state",submitted:Object.keys(room.artworks||{}),players:room.players,duration:room.duration});}
   return new Response(null,{status:101,webSocket:client});
  }
  async webSocketMessage(ws,message){
@@ -83,7 +83,7 @@ export class Room{
    else this.send(ws,{type:"vote-recorded"});return;
   }
  }
- async remove(ws){const a=ws.deserializeAttachment()||{},room=await this.read();if(!room)return;room.players=room.players.filter(p=>p.id!==a.playerId);if(room.hostId===a.playerId)room.hostId=room.players[0]?.id||null;delete room.artworks?.[a.playerId];delete room.votes?.[a.playerId];await this.ctx.storage.put("room",room);this.broadcast({type:"players",players:room.players,hostId:room.hostId});if(!room.players.length)await this.ctx.storage.delete("room");}
+ async remove(ws){const a=ws.deserializeAttachment()||{},room=await this.read();if(!room)return;const oldIndex=room.players.findIndex(p=>p.id===a.playerId);room.players=room.players.filter(p=>p.id!==a.playerId);if(oldIndex>=0&&oldIndex<room.turn)room.turn--;if(room.players.length)room.turn=Math.min(room.turn,room.players.length-1);if(room.hostId===a.playerId)room.hostId=room.players[0]?.id||null;delete room.artworks?.[a.playerId];delete room.votes?.[a.playerId];await this.ctx.storage.put("room",room);this.broadcast({type:"players",players:room.players,hostId:room.hostId});if(!room.players.length)await this.ctx.storage.delete("room");}
  async webSocketClose(ws){await this.remove(ws);}
  async webSocketError(ws){await this.remove(ws);}
 }
