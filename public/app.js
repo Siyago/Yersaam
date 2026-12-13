@@ -96,7 +96,7 @@ function connectRoom(code){
   if(d.type==='clear'){ctx.clearRect(0,0,canvas.width,canvas.height);save();}
   if(d.type==='round'){players=d.players||players;mode='guess';beginGuessRound(d);$('#gamePanel').scrollIntoView({behavior:'smooth',block:'start'});}
   if(d.type==='creative-start'){players=d.players||players;beginCreative(d);$('#gamePanel').scrollIntoView({behavior:'smooth',block:'start'});}
-  if(d.type==='start-error'){setStatus(d.message||'تعذر بدء الجولة.');$('.mode-card').forEach(x=>x.disabled=false);}
+  if(d.type==='start-error'){setStatus(d.message||'تعذر بدء الجولة.');$$('.mode-card').forEach(x=>x.disabled=false);}
   if(d.type==='start-accepted'){setStatus('بدأت الجولة عند جميع اللاعبين.');}
   if(d.type==='creative-state'){players=d.players||players;beginCreative(d);mySubmitted=(d.submitted||[]).includes(playerId);if(mySubmitted){$('#finishTurn').classList.add('hidden');$('#feedback').textContent='تم تسليم رسمتك — ننتظر بقية اللاعبين.';}}
   if(d.type==='creative-progress'){$('#feedback').textContent='تم تسليم '+d.submitted+' من '+d.total+' رسومات.';}
@@ -117,10 +117,10 @@ $$('.mode-card').forEach(b=>b.onclick=()=>{
  if(!socket||socket.readyState!==WebSocket.OPEN){setStatus('أنشئ غرفة أو انضم لغرفة أولاً.');return}
  if(!isHost){setStatus('المضيف هو من يختار نمط اللعب ويبدأ الجولة.');return}
  const next=b.dataset.mode,duration=Number($('#roundDuration').value)||120;
- $('.mode-card').forEach(x=>x.disabled=true);
+ $$('.mode-card').forEach(x=>x.disabled=true);
  setStatus('جاري بدء الجولة وإرسالها لجميع اللاعبين...');
  send({type:'start-game',mode:next,duration,words});
- setTimeout(()=>$('.mode-card').forEach(x=>x.disabled=false),4000);
+ setTimeout(()=>$$('.mode-card').forEach(x=>x.disabled=false),4000);
 });
 function submitArtwork(){
  if(mode!=='create'||mySubmitted||!canDraw())return;
