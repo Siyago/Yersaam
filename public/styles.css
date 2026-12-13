@@ -70,3 +70,17 @@ body.in-game #gamePanel,body.in-game #votePanel{margin-top:18px}
 .correct-guess-dialog h2{font-size:23px;margin:9px 0 4px}
 .correct-guess-dialog p{margin:12px 0 5px;color:#777184}
 .correct-guess-dialog>strong{display:block;padding:11px 16px;border-radius:12px;background:#f4f0ff;color:#6d50c6;font-size:21px}
+
+
+/* Prevent iOS Safari from zooming the page when a text field receives focus */
+@media (max-width: 620px) {
+  input,
+  textarea,
+  select,
+  .fields input,
+  .game-actions input,
+  .guess-compose input,
+  .duration-setting select {
+    font-size: 16px !important;
+  }
+}
