@@ -27,3 +27,14 @@
 @media(max-width:620px){.shape-menu{grid-template-columns:repeat(4,1fr);right:-35px}.shape-picker>.tool{height:34px}}
 
 .start-game-row{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}.start-game-btn{min-width:190px;font-size:18px;padding:13px 24px}.start-game-row small{color:var(--muted);font-size:13px}.start-game-btn:disabled{opacity:.55;cursor:wait}@media(max-width:560px){.start-game-row{flex-direction:column;align-items:stretch}.start-game-btn{width:100%}.start-game-row small{text-align:center}}
+
+.guess-chat{margin:14px 0 4px;border:1px solid #eeedf3;border-radius:16px;background:#fbfaff;overflow:hidden}
+.guess-chat-head{padding:10px 14px;background:#f4f1ff;color:#6555b1;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.guess-chat-head small{font-size:12px;color:#89889a;font-weight:500}
+.guess-chat-list{max-height:190px;overflow:auto;padding:9px 12px;display:flex;flex-direction:column;gap:7px}
+.guess-chat-row{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.guess-chat-name{color:#8069db;margin-left:5px}
+.guess-chat-text{color:#28263b}
+.guess-chat-row.typing .guess-chat-text{color:#66627a}
+.guess-chat-row.typing .guess-chat-text:after{content:' ▍';color:#ff637d;animation:guessBlink 1s steps(2,start) infinite}
+@keyframes guessBlink{to{visibility:hidden}}
