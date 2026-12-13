@@ -93,7 +93,7 @@ export class Room{
    if(room.players.every(p=>room.artworks[p.id])){room.roundEnded=true;room.gallery=this.galleryFor(room);await this.ctx.storage.put("room",room);this.broadcast({type:"gallery",gallery:room.gallery});}
    return;
   }
-  if(d.type==="vote"&&room.mode==="create"&&room.roundEnded&&!room.voteClosed&&room.artworks[d.targetId]&&d.targetId!==a.playerId&&!room.votes[a.playerId]){
+  if(d.type==="vote"&&room.mode==="create"&&room.roundEnded&&!room.voteClosed&&room.artworks[d.targetId]&&!room.votes[a.playerId]){
    room.votes[a.playerId]=d.targetId;await this.ctx.storage.put("room",room);
    if(room.players.every(p=>room.votes[p.id])){const counts={};Object.values(room.votes).forEach(id=>counts[id]=(counts[id]||0)+1);for(const [id,n] of Object.entries(counts))room.scores[id]=(room.scores[id]||0)+n*5;room.voteClosed=true;room.voteCounts=counts;await this.ctx.storage.put("room",room);this.broadcast({type:"vote-results",counts,scores:room.scores,players:room.players});}
    else this.send(ws,{type:"vote-recorded"});return;
