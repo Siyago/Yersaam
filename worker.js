@@ -19,9 +19,9 @@ export class Room{
  async read(){return await this.ctx.storage.get("room");}
  send(ws,data){try{ws.send(JSON.stringify(data));}catch{}}
  broadcast(data,except=null){for(const ws of this.ctx.getWebSockets())if(ws!==except)this.send(ws,data);}
- async sendRound(room){
+ async sendRound(room,only=null){
   const drawer=room.players[room.turn]||null;
-  for(const ws of this.ctx.getWebSockets()){const a=ws.deserializeAttachment()||{};this.send(ws,{type:"round",mode:room.mode,round:room.round,turn:room.turn,drawerId:drawer?.id,drawerName:drawer?.name,secret:a.playerId===drawer?.id?room.secret:null,scores:room.scores,players:room.players,duration:room.duration});}
+  for(const ws of this.ctx.getWebSockets()){if(only&&ws!==only)continue;const a=ws.deserializeAttachment()||{};this.send(ws,{type:"round",mode:room.mode,round:room.round,turn:room.turn,drawerId:drawer?.id,drawerName:drawer?.name,secret:a.playerId===drawer?.id?room.secret:null,scores:room.scores,players:room.players,duration:room.duration});}
  }
  async fetch(request){
   const url=new URL(request.url);
@@ -37,7 +37,7 @@ export class Room{
   await this.ctx.storage.put("room",room);
   this.send(server,{type:"welcome",code:room.code,playerId,isHost:room.hostId===playerId,players:room.players,mode:room.mode,started:room.round>0});
   this.broadcast({type:"players",players:room.players,hostId:room.hostId});
-  if(room.round>0){if(room.mode==="guess")await this.sendRound(room);else if(room.roundEnded){const gallery=room.players.filter(p=>room.artworks[p.id]).map((p,i)=>({id:p.id,name:p.name,image:room.artworks[p.id],index:i}));this.send(server,{type:"gallery",gallery});}else this.send(server,{type:"creative-state",submitted:Object.keys(room.artworks||{}),players:room.players,duration:room.duration});}
+  if(room.round>0){if(room.mode==="guess"){await this.sendRound(room,server);if(room.roundEnded)this.send(server,{type:"round-ended",reason:"ended"});}else if(room.roundEnded){const gallery=room.players.filter(p=>room.artworks[p.id]).map((p,i)=>({id:p.id,name:p.name,image:room.artworks[p.id],index:i}));this.send(server,{type:"gallery",gallery});}else this.send(server,{type:"creative-state",submitted:Object.keys(room.artworks||{}),players:room.players,duration:room.duration});}
   return new Response(null,{status:101,webSocket:client});
  }
  async webSocketMessage(ws,message){
