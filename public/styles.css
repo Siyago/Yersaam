@@ -13,3 +13,15 @@
 .toolbar .brush-size input{width:76px;accent-color:var(--purple)}
 .toolbar .swatch{flex:0 0 21px}
 @media(max-width:620px){.toolbar-wrap{margin-inline:-5px;border-radius:14px}.toolbar{gap:10px}.toolbar .tool{width:34px;height:34px;flex-basis:34px}.toolbar .zoom input[type=range]{width:58px}.toolbar .brush-size input{width:58px}}
+
+/* Compact expandable shape palette */
+.shape-picker{position:relative;flex:0 0 auto}
+.shape-picker>.tool{width:auto;padding:0 10px;display:flex;align-items:center;gap:5px;font-weight:700}
+.shape-picker>.tool.active{background:#f0edff;border-color:#c9bfff;color:var(--purple)}
+.shape-menu{position:absolute;bottom:calc(100% + 10px);right:0;z-index:20;width:min(300px,calc(100vw - 48px));padding:9px;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 12px 35px #28263b20;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.shape-option{min-width:0;min-height:58px;border:1px solid #f0eef5;border-radius:10px;background:#fff;color:var(--ink);font-size:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;cursor:pointer}
+.shape-option small{font-size:10px;color:var(--muted);line-height:1.2}
+.shape-option.active,.shape-option:active{background:#f2efff;border-color:#c9bfff;color:var(--purple)}
+.brush-size{font-weight:700}
+.brush-size b{min-width:20px;text-align:center;color:var(--ink)}
+@media(max-width:620px){.shape-menu{grid-template-columns:repeat(4,1fr);right:-35px}.shape-picker>.tool{height:34px}}
