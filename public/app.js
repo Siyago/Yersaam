@@ -34,6 +34,8 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function renderPlayers(){const el=$('#playersList');el.innerHTML=players.map((p,i)=>'<span class="player-chip">'+(p.id===roomHostId?'👑 ':'🎨 ')+escapeHtml(p.name||'رسّام')+'</span>').join('')}
 let roomHostId=null;
 function setStatus(t){$('#roomStatus').textContent=t}
+function updateRoomView(){document.body.classList.add('in-room');document.body.classList.toggle('host-room',isHost);document.body.classList.remove('in-game');}
+function activateGameView(){document.body.classList.add('in-game');}
 function send(data){if(socket&&socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify(data))}
 function clearBoard(){ctx.clearRect(0,0,canvas.width,canvas.height);history=[];redoStack=[];save();}
 function canDraw(){if(roundEnded)return false;if(mode==='guess')return !!playerId&&playerId===drawerId;if(mode==='create')return !mySubmitted;return false;}
@@ -108,17 +110,17 @@ function connectRoom(code){
  socket.addEventListener('open',()=>{setStatus('اتصلت بالغرفة، ننتظر تأكيد الدخول...');$('#joinRoom').disabled=false;});
  socket.addEventListener('message',event=>{
   let d;try{d=JSON.parse(event.data)}catch{return}
-  if(d.type==='welcome'){room=d.code;playerId=d.playerId;isHost=!!d.isHost;score=d.scores?.[playerId]||0;$('#score').textContent=score.toLocaleString('ar-SA');players=d.players||[];roomHostId=players[0]?.id||null;$('#roomCard').classList.remove('hidden');$('#roomCodeDisplay').textContent=room;renderPlayers();setStatus(isHost?'أنت مضيف الغرفة. اختر نمط اللعب بعد اكتمال اللاعبين.':'انضممت للغرفة. انتظر المضيف لبدء اللعب.');}
-  if(d.type==='players'){players=d.players||[];roomHostId=d.hostId||roomHostId;isHost=roomHostId===playerId;renderPlayers();setStatus('اللاعبون في الغرفة: '+players.length+' / 4');}
+  if(d.type==='welcome'){room=d.code;playerId=d.playerId;isHost=!!d.isHost;score=d.scores?.[playerId]||0;$('#score').textContent=score.toLocaleString('ar-SA');players=d.players||[];roomHostId=players[0]?.id||null;$('#roomCard').classList.remove('hidden');$('#roomCodeDisplay').textContent=room;renderPlayers();updateRoomView();setStatus(isHost?'الغرفة جاهزة. اختر نمط اللعب بعد اكتمال اللاعبين.':'انضممت للغرفة. انتظر المضيف ليختار النمط ويبدأ.');}
+  if(d.type==='players'){players=d.players||[];roomHostId=d.hostId||roomHostId;isHost=roomHostId===playerId;renderPlayers();updateRoomView();setStatus('اللاعبون في الغرفة: '+players.length+' / 4');}
   if(d.type==='guess-typing')renderGuessTyping(d);
   if(d.type==='guess-message')addGuessMessage(d);
   if(d.type==='stroke'){ctx.save();ctx.strokeStyle=d.tool==='eraser'?'#fff':d.color;ctx.lineWidth=d.width;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(d.x1,d.y1);ctx.lineTo(d.x2,d.y2);ctx.stroke();ctx.restore();}
   if(d.type==='clear'){ctx.clearRect(0,0,canvas.width,canvas.height);save();}
-  if(d.type==='round'){players=d.players||players;mode='guess';beginGuessRound(d);$('#gamePanel').scrollIntoView({behavior:'smooth',block:'start'});}
-  if(d.type==='creative-start'){players=d.players||players;beginCreative(d);$('#gamePanel').scrollIntoView({behavior:'smooth',block:'start'});}
+  if(d.type==='round'){players=d.players||players;activateGameView();mode='guess';beginGuessRound(d);$('#gamePanel').scrollIntoView({behavior:'smooth',block:'start'});}
+  if(d.type==='creative-start'){players=d.players||players;activateGameView();beginCreative(d);$('#gamePanel').scrollIntoView({behavior:'smooth',block:'start'});}
   if(d.type==='start-error'){setStatus(d.message||'تعذر بدء الجولة.');$('#startGameBtn').disabled=false;}
   if(d.type==='start-accepted'){setStatus('تم تأكيد البدء من الخادم.');$('#startGameBtn').disabled=false;}
-  if(d.type==='creative-state'){players=d.players||players;beginCreative(d);mySubmitted=(d.submitted||[]).includes(playerId);if(mySubmitted){$('#finishTurn').classList.add('hidden');$('#feedback').textContent='تم تسليم رسمتك — ننتظر بقية اللاعبين.';}}
+  if(d.type==='creative-state'){players=d.players||players;activateGameView();beginCreative(d);mySubmitted=(d.submitted||[]).includes(playerId);if(mySubmitted){$('#finishTurn').classList.add('hidden');$('#feedback').textContent='تم تسليم رسمتك — ننتظر بقية اللاعبين.';}}
   if(d.type==='creative-progress'){$('#feedback').textContent='تم تسليم '+d.submitted+' من '+d.total+' رسومات.';}
   if(d.type==='gallery')showGallery(d.gallery);
   if(d.type==='correct-guess'){clearInterval(timerId);roundEnded=true;score=d.scores?.[playerId]||score;$('#feedback').textContent='🎉 '+d.player+' عرف الكلمة أولًا وحصل على '+d.earned+' نقاط!';$('#score').textContent=score.toLocaleString('ar-SA');$('#guessInput').disabled=true;$('#sendGuess').disabled=true;$('#finishTurn').classList.toggle('hidden',!isHost);$('#finishTurn').textContent='الدور التالي';}
