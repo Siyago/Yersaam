@@ -64,7 +64,7 @@ function beginGuessRound(data){
 }
 function beginCreative(data){
  mode='create';roundEnded=false;mySubmitted=false;secret='';creativeGallery=[];selectedVote=null;
- $('#gamePanel').classList.remove('hidden');$('#votePanel').classList.add('hidden');$('#modeLabel').textContent='ارسم وطبّق';$('#feedback').textContent='كل لاعب يرسم في لوحته الخاصة، وبعدها تظهر الرسومات للجميع للتقييم.';clearBoard();
+ $('#gamePanel').classList.remove('hidden');$('#votePanel').classList.add('hidden');$('#modeLabel').textContent='ارسم وطبّق';$('#feedback').textContent='كل لاعب يرسم في لوحته الخاصة، وبعدها تظهر الرسومات للجميع للتقييم.';$('#promptBox').classList.remove('hidden');$('#promptCaption').textContent='موضوع الجولة';$('#prompt').textContent=data.prompt||'ارسموا نفس الفكرة';clearBoard();
  $('#turnTitle').textContent='ارسم وطبّق — لوحتك الخاصة';$('#promptBox').classList.add('hidden');$('#guessInput').classList.add('hidden');$('#sendGuess').classList.add('hidden');$('#finishTurn').classList.remove('hidden');$('#finishTurn').textContent='تسليم الرسم';$('#finishTurn').disabled=false;$('#canvasHint').textContent='ارسم في مساحتك الخاصة ✨';
  $$('.mode-card').forEach(x=>x.classList.toggle('selected',x.dataset.mode==='create'));startTimer(data.duration);
 }
@@ -75,7 +75,7 @@ function showGallery(gallery){
  creativeGallery.forEach(item=>{
   const card=document.createElement('button');card.className='art-option';card.dataset.id=item.id;
   const img=document.createElement('img');img.src=item.image;img.alt='رسمة '+item.name;img.style.cssText='width:100%;display:block;border-radius:9px;background:#fff';
-  const label=document.createElement('span');label.textContent=item.id===playerId?'رسمتك — لا تصوّت لنفسك':item.name;
+  const label=document.createElement('span');label.textContent=item.id===playerId?'رسمتك — لا تصوّت لنفسك':'رسمة '+(creativeGallery.indexOf(item)+1).toLocaleString('ar-SA');
   card.append(img,label);
   if(item.id===playerId){card.disabled=true;card.style.opacity='.65';}
   else card.onclick=()=>{selectedVote=item.id;$$('.art-option').forEach(x=>x.classList.toggle('chosen',x===card));$('#submitVote').disabled=false;};
