@@ -56,6 +56,14 @@ export class Room{
    this.send(ws,{type:"start-accepted",mode:d.mode,round:room.round});
    return;
   }
+  if(d.type==="restart-game"&&host&&room.roundEnded&&(room.mode==="guess"||room.voteClosed)){
+   const pool=Array.isArray(d.words)?d.words.map(x=>String(x).slice(0,60)).filter(Boolean):[];
+   if(!pool.length){this.send(ws,{type:"start-error",message:"قائمة الكلمات غير متاحة."});return;}
+   room.round++;room.turn=0;room.roundEnded=false;room.voteClosed=false;room.scores={};room.players.forEach(p=>room.scores[p.id]=0);room.artworks={};room.votes={};room.gallery=[];room.voteCounts={};
+   if(room.mode==="guess"){room.secret=pool[Math.floor(Math.random()*pool.length)];await this.ctx.storage.put("room",room);await this.sendRound(room);}
+   else{room.prompt=pool[Math.floor(Math.random()*pool.length)];await this.ctx.storage.put("room",room);this.broadcast({type:"creative-start",round:room.round,duration:room.duration,players:room.players,prompt:room.prompt,scores:room.scores});}
+   return;
+  }
   if(d.type==="next-turn"&&host&&room.mode==="guess"&&room.roundEnded){
    room.turn=(room.turn+1)%room.players.length;room.round++;room.roundEnded=false;
    const pool=Array.isArray(d.words)?d.words.map(x=>String(x).slice(0,60)).filter(Boolean):[];if(!pool.length)return;
