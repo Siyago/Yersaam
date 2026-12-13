@@ -37,7 +37,7 @@ export class Room{
   await this.ctx.storage.put("room",room);
   this.send(server,{type:"welcome",code:room.code,playerId,isHost:room.hostId===playerId,players:room.players,mode:room.mode,started:room.round>0});
   this.broadcast({type:"players",players:room.players,hostId:room.hostId});
-  if(room.round>0){if(room.mode==="guess"){await this.sendRound(room,server);if(room.roundEnded)this.send(server,{type:"round-ended",reason:"ended"});}else if(room.roundEnded){const gallery=this.galleryFor(room);this.send(server,{type:"gallery",gallery});}else this.send(server,{type:"creative-state",submitted:Object.keys(room.artworks||{}),players:room.players,duration:room.duration,prompt:room.prompt});}
+  if(room.round>0){if(room.mode==="guess"){await this.sendRound(room,server);if(room.roundEnded)this.send(server,{type:"round-ended",reason:"ended"});}else if(room.roundEnded){const gallery=room.gallery?.length?room.gallery:this.galleryFor(room);this.send(server,{type:"gallery",gallery});}else this.send(server,{type:"creative-state",submitted:Object.keys(room.artworks||{}),players:room.players,duration:room.duration,prompt:room.prompt});}
   return new Response(null,{status:101,webSocket:client});
  }
  async webSocketMessage(ws,message){
@@ -74,7 +74,7 @@ export class Room{
    const data=String(d.image||"");if(!data.startsWith("data:image/png;base64,")||data.length>1800000)return;
    room.artworks[a.playerId]=data;await this.ctx.storage.put("room",room);
    this.broadcast({type:"creative-progress",submitted:Object.keys(room.artworks).length,total:room.players.length});
-   if(room.players.every(p=>room.artworks[p.id])){room.roundEnded=true;await this.ctx.storage.put("room",room);const gallery=this.galleryFor(room);this.broadcast({type:"gallery",gallery});}
+   if(room.players.every(p=>room.artworks[p.id])){room.roundEnded=true;room.gallery=this.galleryFor(room);await this.ctx.storage.put("room",room);this.broadcast({type:"gallery",gallery:room.gallery});}
    return;
   }
   if(d.type==="vote"&&room.mode==="create"&&room.roundEnded&&room.artworks[d.targetId]&&d.targetId!==a.playerId&&!room.votes[a.playerId]){
@@ -83,7 +83,7 @@ export class Room{
    else this.send(ws,{type:"vote-recorded"});return;
   }
  }
- async remove(ws){const a=ws.deserializeAttachment()||{},room=await this.read();if(!room)return;const oldIndex=room.players.findIndex(p=>p.id===a.playerId);room.players=room.players.filter(p=>p.id!==a.playerId);if(oldIndex>=0&&oldIndex<room.turn)room.turn--;if(room.players.length)room.turn=Math.min(room.turn,room.players.length-1);if(room.hostId===a.playerId)room.hostId=room.players[0]?.id||null;delete room.artworks?.[a.playerId];delete room.votes?.[a.playerId];await this.ctx.storage.put("room",room);this.broadcast({type:"players",players:room.players,hostId:room.hostId});if(room.mode==="create"&&room.players.length&& !room.roundEnded&&room.players.every(p=>room.artworks[p.id])){room.roundEnded=true;await this.ctx.storage.put("room",room);this.broadcast({type:"gallery",gallery:this.galleryFor(room)});}if(room.mode==="create"&&room.roundEnded&&room.players.length&&room.players.every(p=>room.votes[p.id])){const counts={};Object.values(room.votes).forEach(id=>counts[id]=(counts[id]||0)+1);for(const [id,n] of Object.entries(counts))room.scores[id]=(room.scores[id]||0)+n*5;await this.ctx.storage.put("room",room);this.broadcast({type:"vote-results",counts,scores:room.scores,players:room.players});}if(!room.players.length)await this.ctx.storage.delete("room");}
+ async remove(ws){const a=ws.deserializeAttachment()||{},room=await this.read();if(!room)return;const oldIndex=room.players.findIndex(p=>p.id===a.playerId);room.players=room.players.filter(p=>p.id!==a.playerId);if(oldIndex>=0&&oldIndex<room.turn)room.turn--;if(room.players.length)room.turn=Math.min(room.turn,room.players.length-1);if(room.hostId===a.playerId)room.hostId=room.players[0]?.id||null;delete room.artworks?.[a.playerId];delete room.votes?.[a.playerId];await this.ctx.storage.put("room",room);this.broadcast({type:"players",players:room.players,hostId:room.hostId});if(room.mode==="create"&&room.players.length&& !room.roundEnded&&room.players.every(p=>room.artworks[p.id])){room.roundEnded=true;room.gallery=this.galleryFor(room);await this.ctx.storage.put("room",room);this.broadcast({type:"gallery",gallery:room.gallery});}if(room.mode==="create"&&room.roundEnded&&room.players.length&&room.players.every(p=>room.votes[p.id])){const counts={};Object.values(room.votes).forEach(id=>counts[id]=(counts[id]||0)+1);for(const [id,n] of Object.entries(counts))room.scores[id]=(room.scores[id]||0)+n*5;await this.ctx.storage.put("room",room);this.broadcast({type:"vote-results",counts,scores:room.scores,players:room.players});}if(!room.players.length)await this.ctx.storage.delete("room");}
  async webSocketClose(ws){await this.remove(ws);}
  async webSocketError(ws){await this.remove(ws);}
 }
