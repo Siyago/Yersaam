@@ -25,3 +25,5 @@
 .brush-size{font-weight:700}
 .brush-size b{min-width:20px;text-align:center;color:var(--ink)}
 @media(max-width:620px){.shape-menu{grid-template-columns:repeat(4,1fr);right:-35px}.shape-picker>.tool{height:34px}}
+
+.start-game-row{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}.start-game-btn{min-width:190px;font-size:18px;padding:13px 24px}.start-game-row small{color:var(--muted);font-size:13px}.start-game-btn:disabled{opacity:.55;cursor:wait}@media(max-width:560px){.start-game-row{flex-direction:column;align-items:stretch}.start-game-btn{width:100%}.start-game-row small{text-align:center}}
