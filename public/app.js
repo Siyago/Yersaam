@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words=["تفاحة","موزة","برتقالة","فراولة","عنب","بطيخ","أناناس","كمثرى","خوخ","كرز","ليمونة","مانجو","رمان","جوز الهند","تين","تمر","مشمش","كيوي","توت","شمام","جزرة","خيار","طماطم","بطاطس","بصل","ثوم","فلفل","باذنجان","ذرة","خس","ملفوف","قرنبيط","بروكلي","فطر","يقطين","فجل","لفت","بازلاء","فاصولياء","زيتون","خبز","كعكة","بسكويت","فطيرة","بيتزا","شطيرة","جبن","بيضة","عسل","آيس كريم","قطة","كلب","حصان","حمار","بقرة","خروف","ماعز","جمل","فيل","زرافة","أسد","نمر","دب","ذئب","ثعلب","قرد","غوريلا","كنغر","باندا","أرنب","فأر","سنجاب","قنفذ","خفاش","غزال","حمار وحشي","وحيد القرن","فرس النهر","تمساح","سلحفاة","ثعبان","ضفدع","سمكة","قرش","دلفين","حوت","أخطبوط","سلطعون","قنديل البحر","نجم البحر","نسر","ببغاء","بومة","بطريق","نعامة","طاووس","بطة","دجاجة","ديك","فراشة","شجرة","زهرة","وردة","عباد الشمس","نخلة","صبار","عشب","ورقة شجر","غصن","جذر","فطر بري","جبل","تل","واد","نهر","شلال","بحيرة","بحر","محيط","جزيرة","شاطئ","صحراء","واحة","كهف","بركان","جرف","سهل","غابة","غيمة","مطر","ثلج","برق","رعد","قوس قزح","شمس","قمر","نجمة","كوكب","مذنب","زحل","الأرض","سحابة","إعصار","دوامة","نافورة","ينبوع","صخرة","حجر كريم","صدفة بحرية","مرجان","بيت","قلعة","قصر","مدرسة","مستشفى","مكتبة","مسجد","كنيسة","متحف","مسرح","ملعب","حديقة","مزرعة","مصنع","مخبز","مطعم","مقهى","متجر","سوق","محطة قطار","مطار","ميناء","منارة","برج","جسر","نفق","شارع","إشارة مرور","موقف سيارات","خيمة","كوخ","منزل شجرة","عمارة","ناطحة سحاب","فندق","محطة وقود","محطة إطفاء","مركز شرطة","محكمة","سجن","منجم","قارب","سفينة","غواصة","طائرة","مروحية","قطار","حافلة","سيارة","دراجة","كرسي","طاولة","سرير","أريكة","خزانة","رف","مرآة","مصباح","شمعة","ساعة","منبه","هاتف","حاسوب","لوحة مفاتيح","فأرة حاسوب","شاشة","كاميرا","تلفاز","سماعة","ميكروفون","كتاب","دفتر","قلم","قلم رصاص","ممحاة","مسطرة","مقص","فرشاة رسم","ألوان","لوحة رسم","حقيبة","محفظة","مفتاح","قفل","مظلة","نظارة","قبعة","حذاء","جورب","قميص","معطف","فستان","بنطال","حزام","خاتم","قلادة","سوار","مشط","فرشاة أسنان","صابون","ملعقة","شوكة","سكين","صحن","كوب","زجاجة","إبريق","قدر","مقلاة","فرن","ثلاجة","غسالة","مكنسة","مروحة","مكيف","مكواة","مصباح يدوي","بطارية","شاحن","ساعة رملية","سلة","صندوق","علبة","كيس","حبل","سلم","مطرقة","مسمار","مفك","منشار","كماشة","دلو","إسفنجة","منشفة","وسادة","بطانية","ستارة","سجادة","مزهرية","إطار صورة","جرس","صفارة","بوصلة","منظار","عدسة مكبرة","ميزان","مقياس حرارة","مظروف","طابع بريدي","مروحة ورقية","طبيب","ممرضة","معلم","طالب","طباخ","خباز","شرطي","رجل إطفاء","طيار","بحار","سائق","مزارع","بستاني","نجار","حداد","رسام","نحات","مصور","موسيقي","عازف طبول","مغنٍ","راقص","ممثل","مخرج","كاتب","صحفي","عالم","رائد فضاء","مهندس","عامل بناء","كهربائي","سباك","خياط","حلاق","بائع","ساعي بريد","حارس","صياد","مدرب","حكم رياضي","لاعب كرة قدم","لاعب تنس","متسلق","غواص","ساحر","مهرج","خبير آثار","عالم فلك","مخترع","ملك","كرة قدم","كرة سلة","كرة طائرة","كرة تنس","مضرب","شبكة","مرمى","صافرة","كأس","ميدالية","دراجة سباق","لوح تزلج","زلاجة","زلاجات جليد","خوذة","قفاز ملاكمة","حبل قفز","طوق","دمية","دب محشو","مكعبات بناء","طائرة ورقية","فقاعة صابون","بالون","طبل","غيتار","كمان","بيانو","ناي","بوق","جرس يدوي","قناع","تاج","عصا سحرية","سيف خشبي","درع","ترس","قوس وسهم","منطاد","صاروخ","قمر صناعي","روبوت","ديناصور","وحش","تنين","حورية بحر","شبح","رجل ثلج","فزاعة","تمثال","سفينة فضاء","آلة زمن","مصباح سحري","كنز","صندوق كنز","خريطة","مفتاح ذهبي","باب سري","سجادة طائرة","قلعة رملية","بيت مسكون","برج ساعة","جسر معلق","عجلة دوارة","أفعوانية","دوامة هوائية","بالون هواء ساخن","قارب نجاة","لوح ركوب الأمواج","رافعة بناء","جرار زراعي","شاحنة","سيارة إسعاف","سيارة شرطة","سيارة سباق","عربة أطفال","عربة تسوق","عربة يد","عربة قطار","ترام","دراجة نارية","سكوتر","مصعد","سلم متحرك","بوابة","نافذة","مدخنة","بئر","ساعة شمسية","مذياع","آلة تصوير","آلة بيع","آلة حاسبة","طابعة","روبوت تنظيف","ذراع آلية","طابعة ثلاثية الأبعاد","مظلة شاطئ","نظارة شمسية","كرة شاطئ","دلو رمل","مجرفة","قالب رمل","صدفة","نظارة غوص","زعانف سباحة","سترة نجاة","لوح سباحة","منشفة شاطئ","قبعة شتوية","قفازات","وشاح","حذاء مطر","معطف مطر","مروحة سقف","مدفأة","كيس نوم","حقيبة ظهر","خيمة تخييم","مصباح تخييم","موقد صغير","قدر طبخ","شبكة صيد","صنارة","طُعم صيد","قفص طيور","بيت كلب","وعاء طعام","حوض سمك","عجلة هامستر","بيت نحل","خلية نحل","سلة فاكهة","سلة خبز","مرطبان","فنجان","صينية","مبشرة","مصفاة","لوح تقطيع","مريلة","قفاز فرن","فتاحة علب","مطحنة قهوة","إبريق شاي","كوب قياس","قالب كعك","مقياس ضغط","قارب شراعي","منصة غوص"];
-let mode='guess',room=null,players=[],score=0,seconds=120,timerId=null,turn=0,secret='',selectedVote=null,socket=null,playerId=null,isHost=false,drawerId=null,roundEnded=false,mySubmitted=false,creativeGallery=[];
+let mode='guess',chosenMode='guess',room=null,players=[],score=0,seconds=120,timerId=null,turn=0,secret='',selectedVote=null,socket=null,playerId=null,isHost=false,drawerId=null,roundEnded=false,mySubmitted=false,creativeGallery=[];
 const canvas=$('#drawingCanvas'),ctx=canvas.getContext('2d'),shell=$('.canvas-shell');let drawing=false,color='#28263b',tool='pen',size=8,history=[],redoStack=[],last=null,shapeStart=null,preview=null,zoom=1;
 const activePointers=new Map();let pinchStart=null,panStart=null;
 function save(){try{history.push(canvas.toDataURL());if(history.length>50)history.shift();redoStack=[]}catch(e){}}
@@ -96,8 +96,8 @@ function connectRoom(code){
   if(d.type==='clear'){ctx.clearRect(0,0,canvas.width,canvas.height);save();}
   if(d.type==='round'){players=d.players||players;mode='guess';beginGuessRound(d);$('#gamePanel').scrollIntoView({behavior:'smooth',block:'start'});}
   if(d.type==='creative-start'){players=d.players||players;beginCreative(d);$('#gamePanel').scrollIntoView({behavior:'smooth',block:'start'});}
-  if(d.type==='start-error'){setStatus(d.message||'تعذر بدء الجولة.');$$('.mode-card').forEach(x=>x.disabled=false);}
-  if(d.type==='start-accepted'){setStatus('بدأت الجولة عند جميع اللاعبين.');}
+  if(d.type==='start-error'){setStatus(d.message||'تعذر بدء الجولة.');$('#startGameBtn').disabled=false;}
+  if(d.type==='start-accepted'){setStatus('تم تأكيد البدء من الخادم.');$('#startGameBtn').disabled=false;}
   if(d.type==='creative-state'){players=d.players||players;beginCreative(d);mySubmitted=(d.submitted||[]).includes(playerId);if(mySubmitted){$('#finishTurn').classList.add('hidden');$('#feedback').textContent='تم تسليم رسمتك — ننتظر بقية اللاعبين.';}}
   if(d.type==='creative-progress'){$('#feedback').textContent='تم تسليم '+d.submitted+' من '+d.total+' رسومات.';}
   if(d.type==='gallery')showGallery(d.gallery);
@@ -113,15 +113,22 @@ function connectRoom(code){
 $('#createRoom').onclick=async()=>{if(socket&&socket.readyState===WebSocket.OPEN){setStatus('أنت بالفعل داخل غرفة.');return}setStatus('جاري إنشاء الغرفة...');try{const response=await fetch('/api/rooms',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:name()})});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'تعذر إنشاء الغرفة');room=data.code;$('#roomCode').value=room;connectRoom(room);}catch(error){setStatus(error.message||'تعذر الاتصال بالخادم.');}};
 $('#joinRoom').onclick=()=>{const code=$('#roomCode').value.trim().toUpperCase();if(!code){setStatus('اكتب رمز الغرفة أولاً.');$('#roomCode').focus();return}if(!/^[A-Z0-9]{6}$/.test(code)){setStatus('رمز الغرفة لازم يكون ٦ أحرف أو أرقام إنجليزية.');$('#roomCode').focus();return}setStatus('جاري البحث عن الغرفة '+code+'...');$('#joinRoom').disabled=true;try{connectRoom(code)}catch(error){setStatus('تعذر بدء الاتصال: '+(error.message||'خطأ غير معروف'));$('#joinRoom').disabled=false}};
 $('#copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(room);$('#copyRoom').textContent='تم النسخ ✓'}catch(e){$('#copyRoom').textContent=room}};
-$$('.mode-card').forEach(b=>b.onclick=()=>{
+$('.mode-card').forEach(b=>b.onclick=()=>{
  if(!socket||socket.readyState!==WebSocket.OPEN){setStatus('أنشئ غرفة أو انضم لغرفة أولاً.');return}
- if(!isHost){setStatus('المضيف هو من يختار نمط اللعب ويبدأ الجولة.');return}
- const next=b.dataset.mode,duration=Number($('#roundDuration').value)||120;
- $$('.mode-card').forEach(x=>x.disabled=true);
- setStatus('جاري بدء الجولة وإرسالها لجميع اللاعبين...');
- send({type:'start-game',mode:next,duration,words});
- setTimeout(()=>$$('.mode-card').forEach(x=>x.disabled=false),4000);
+ if(!isHost){setStatus('المضيف هو من يختار نمط اللعب.');return}
+ chosenMode=b.dataset.mode;
+ $('.mode-card').forEach(x=>x.classList.toggle('selected',x===b));
+ setStatus('تم اختيار نمط: '+(chosenMode==='guess'?'ارسم وخمّن':'ارسم وطبّق')+' — اضغط زر ابدأ اللعبة.');
 });
+$('#startGameBtn').onclick=()=>{
+ if(!socket||socket.readyState!==WebSocket.OPEN){setStatus('أنشئ غرفة أو انضم لغرفة أولاً.');return}
+ if(!isHost){setStatus('انتظر المضيف ليضغط زر ابدأ اللعبة.');return}
+ if(players.length<2){setStatus('لازم يدخل لاعب ثانٍ على الأقل قبل البدء.');return}
+ const duration=Number($('#roundDuration').value)||120;
+ $('#startGameBtn').disabled=true;setStatus('جاري إرسال أمر بدء اللعبة لجميع اللاعبين...');
+ send({type:'start-game',mode:chosenMode,duration,words});
+ setTimeout(()=>{if($('#startGameBtn'))$('#startGameBtn').disabled=false;},5000);
+};
 function submitArtwork(){
  if(mode!=='create'||mySubmitted||!canDraw())return;
  mySubmitted=true;clearInterval(timerId);$('#finishTurn').disabled=true;$('#finishTurn').classList.add('hidden');$('#feedback').textContent='جاري تسليم رسمتك...';
