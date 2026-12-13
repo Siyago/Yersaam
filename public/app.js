@@ -56,7 +56,7 @@ function startTimer(duration){
  timerId=setInterval(()=>{seconds--;$('#timer').textContent=formatTime(Math.max(0,seconds));if(seconds<=0){clearInterval(timerId);if(mode==='guess'){if(isHost)send({type:'end-round'});}else if(!mySubmitted)submitArtwork();}},1000);
 }
 function beginGuessRound(data){
- mode='guess';turn=data.turn;drawerId=data.drawerId;secret=data.secret||'';roundEnded=false;mySubmitted=false;
+ mode='guess';$('#guessInput').disabled=false;$('#sendGuess').disabled=false;turn=data.turn;drawerId=data.drawerId;secret=data.secret||'';roundEnded=false;mySubmitted=false;
  $('#gamePanel').classList.remove('hidden');$('#votePanel').classList.add('hidden');$('#modeLabel').textContent='ارسم وخمّن';$('#feedback').textContent='';$('#guessInput').value='';clearBoard();
  if(data.scores){score=data.scores[playerId]||0;}
  updateTurnUI();startTimer(data.duration);
@@ -69,7 +69,7 @@ function beginCreative(data){
  $$('.mode-card').forEach(x=>x.classList.toggle('selected',x.dataset.mode==='create'));startTimer(data.duration);
 }
 function showGallery(gallery){
- clearInterval(timerId);roundEnded=true;creativeGallery=gallery||[];$('#votePanel').classList.remove('hidden');$('#artGrid').innerHTML='';
+ clearInterval(timerId);roundEnded=true;$('#finishTurn').classList.add('hidden');creativeGallery=gallery||[];$('#votePanel').classList.remove('hidden');$('#artGrid').innerHTML='';
  $('#voteResult').classList.add('hidden');$('#voteResult').textContent='';$('#submitVote').disabled=true;selectedVote=null;
  $('#votePanel .vote-intro').textContent='شاهدوا كل الرسومات. اختر رسمة واحدة للتصويت، ولا يمكنك التصويت لرسومتك.';
  creativeGallery.forEach(item=>{
@@ -103,7 +103,7 @@ function connectRoom(code){
   if(d.type==='wrong-guess')$('#feedback').textContent='مو هي! جرّب مرة ثانية 😄';
   if(d.type==='round-ended'){clearInterval(timerId);roundEnded=true;$('#feedback').textContent='انتهى الوقت!';$('#finishTurn').classList.toggle('hidden',!isHost);$('#finishTurn').textContent='الدور التالي';}
   if(d.type==='vote-recorded'){$('#voteResult').textContent='تم تسجيل تصويتك! ننتظر بقية اللاعبين.';$('#voteResult').classList.remove('hidden');$('#submitVote').disabled=true;}
-  if(d.type==='vote-results'){$('#voteResult').textContent='انتهى التصويت! '+Object.entries(d.counts).map(([id,n])=>(players.find(p=>p.id===id)?.name||'لاعب')+': '+n+' صوت').join(' · ');$('#voteResult').classList.remove('hidden');$('#submitVote').disabled=true;score=d.scores?.[playerId]||score;$('#score').textContent=score.toLocaleString('ar-SA');$('#finishTurn').classList.remove('hidden');$('#finishTurn').textContent='جولة إبداع جديدة';$('#finishTurn').disabled=false;}
+  if(d.type==='vote-results'){$('#finishTurn').classList.toggle('hidden',!isHost);$('#voteResult').textContent='انتهى التصويت! '+Object.entries(d.counts).map(([id,n])=>(players.find(p=>p.id===id)?.name||'لاعب')+': '+n+' صوت').join(' · ');$('#voteResult').classList.remove('hidden');$('#submitVote').disabled=true;score=d.scores?.[playerId]||score;$('#score').textContent=score.toLocaleString('ar-SA');$('#finishTurn').classList.remove('hidden');$('#finishTurn').textContent='جولة إبداع جديدة';$('#finishTurn').disabled=false;}
  });
  socket.addEventListener('close',()=>{setStatus('انقطع الاتصال بالغرفة. تأكد من الرمز وحاول مجددًا.');$('#joinRoom').disabled=false;});
  socket.addEventListener('error',()=>{setStatus('فشل الاتصال بالغرفة. تأكد أن الغرفة موجودة وأن النشر اكتمل.');$('#joinRoom').disabled=false;});
