@@ -60,13 +60,13 @@ function beginGuessRound(data){
  $('#gamePanel').classList.remove('hidden');$('#votePanel').classList.add('hidden');$('#modeLabel').textContent='ارسم وخمّن';$('#feedback').textContent='';$('#guessInput').value='';clearBoard();
  if(data.scores){score=data.scores[playerId]||0;}
  updateTurnUI();startTimer(data.duration);
- $$('.mode-card').forEach(x=>x.classList.toggle('selected',x.dataset.mode==='guess'));
+ $$$('.mode-card').forEach(x=>x.classList.toggle('selected',x.dataset.mode==='guess'));
 }
 function beginCreative(data){
  mode='create';roundEnded=false;mySubmitted=false;secret='';creativeGallery=[];selectedVote=null;score=data.scores?.[playerId]||0;$('#score').textContent=score.toLocaleString('ar-SA');
  $('#gamePanel').classList.remove('hidden');$('#votePanel').classList.add('hidden');$('#modeLabel').textContent='ارسم وطبّق';$('#feedback').textContent='كل لاعب يرسم في لوحته الخاصة، وبعدها تظهر الرسومات للجميع للتقييم.';$('#promptBox').classList.remove('hidden');$('#promptCaption').textContent='موضوع الجولة';$('#prompt').textContent=data.prompt||'ارسموا نفس الفكرة';clearBoard();
  $('#turnTitle').textContent='ارسم وطبّق — لوحتك الخاصة';$('#guessInput').classList.add('hidden');$('#sendGuess').classList.add('hidden');$('#finishTurn').classList.remove('hidden');$('#finishTurn').textContent='تسليم الرسم';$('#finishTurn').disabled=false;$('#canvasHint').textContent='ارسم في مساحتك الخاصة ✨';
- $$('.mode-card').forEach(x=>x.classList.toggle('selected',x.dataset.mode==='create'));startTimer(data.duration);
+ $$$('.mode-card').forEach(x=>x.classList.toggle('selected',x.dataset.mode==='create'));startTimer(data.duration);
 }
 function showGallery(gallery){
  clearInterval(timerId);roundEnded=true;$('#finishTurn').classList.add('hidden');creativeGallery=gallery||[];$('#votePanel').classList.remove('hidden');$('#artGrid').innerHTML='';
@@ -113,11 +113,11 @@ function connectRoom(code){
 $('#createRoom').onclick=async()=>{if(socket&&socket.readyState===WebSocket.OPEN){setStatus('أنت بالفعل داخل غرفة.');return}setStatus('جاري إنشاء الغرفة...');try{const response=await fetch('/api/rooms',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:name()})});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'تعذر إنشاء الغرفة');room=data.code;$('#roomCode').value=room;connectRoom(room);}catch(error){setStatus(error.message||'تعذر الاتصال بالخادم.');}};
 $('#joinRoom').onclick=()=>{const code=$('#roomCode').value.trim().toUpperCase();if(!code){setStatus('اكتب رمز الغرفة أولاً.');$('#roomCode').focus();return}if(!/^[A-Z0-9]{6}$/.test(code)){setStatus('رمز الغرفة لازم يكون ٦ أحرف أو أرقام إنجليزية.');$('#roomCode').focus();return}setStatus('جاري البحث عن الغرفة '+code+'...');$('#joinRoom').disabled=true;try{connectRoom(code)}catch(error){setStatus('تعذر بدء الاتصال: '+(error.message||'خطأ غير معروف'));$('#joinRoom').disabled=false}};
 $('#copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(room);$('#copyRoom').textContent='تم النسخ ✓'}catch(e){$('#copyRoom').textContent=room}};
-$('.mode-card').forEach(b=>b.onclick=()=>{
+$$('.mode-card').forEach(b=>b.onclick=()=>{
  if(!socket||socket.readyState!==WebSocket.OPEN){setStatus('أنشئ غرفة أو انضم لغرفة أولاً.');return}
  if(!isHost){setStatus('المضيف هو من يختار نمط اللعب.');return}
  chosenMode=b.dataset.mode;
- $('.mode-card').forEach(x=>x.classList.toggle('selected',x===b));
+ $$('.mode-card').forEach(x=>x.classList.toggle('selected',x===b));
  setStatus('تم اختيار نمط: '+(chosenMode==='guess'?'ارسم وخمّن':'ارسم وطبّق')+' — اضغط زر ابدأ اللعبة.');
 });
 $('#startGameBtn').onclick=()=>{
