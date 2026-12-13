@@ -95,6 +95,7 @@ function renderGuessTyping(data){
  row.querySelector('.guess-chat-text').textContent=data.text;
  list.scrollTop=list.scrollHeight;
 }
+function showCorrectGuess(data){$('#correctGuessPlayer').textContent=data.player||'لاعب';$('#correctGuessWord').textContent=data.answer||'—';const dialog=$('#correctGuessDialog');if(!dialog.open)dialog.showModal();setTimeout(()=>{if(dialog.open)dialog.close();},5000);}
 function addGuessMessage(data){
  const list=$('#guessChatList');if(!list)return;
  const pending=list.querySelector('[data-typing-player="'+String(data.playerId||'')+'"]');if(pending)pending.remove();
@@ -123,7 +124,7 @@ function connectRoom(code){
   if(d.type==='creative-state'){players=d.players||players;activateGameView();beginCreative(d);mySubmitted=(d.submitted||[]).includes(playerId);if(mySubmitted){$('#finishTurn').classList.add('hidden');$('#feedback').textContent='تم تسليم رسمتك — ننتظر بقية اللاعبين.';}}
   if(d.type==='creative-progress'){$('#feedback').textContent='تم تسليم '+d.submitted+' من '+d.total+' رسومات.';}
   if(d.type==='gallery')showGallery(d.gallery);
-  if(d.type==='correct-guess'){clearInterval(timerId);roundEnded=true;score=d.scores?.[playerId]||score;$('#feedback').textContent='🎉 '+d.player+' عرف الكلمة أولًا وحصل على '+d.earned+' نقاط!';$('#score').textContent=score.toLocaleString('ar-SA');$('#guessInput').disabled=true;$('#sendGuess').disabled=true;$('#finishTurn').classList.toggle('hidden',!isHost);$('#finishTurn').textContent='الدور التالي';}
+  if(d.type==='correct-guess'){clearInterval(timerId);roundEnded=true;score=d.scores?.[playerId]||score;$('#feedback').textContent='🎉 '+d.player+' عرف الكلمة أولًا وحصل على '+d.earned+' نقاط!';$('#score').textContent=score.toLocaleString('ar-SA');$('#guessInput').disabled=true;$('#sendGuess').disabled=true;showCorrectGuess(d);$('#finishTurn').classList.toggle('hidden',!isHost);$('#finishTurn').textContent='الدور التالي';}
   if(d.type==='wrong-guess')$('#feedback').textContent='مو هي! جرّب مرة ثانية 😄';
   if(d.type==='round-ended'){clearInterval(timerId);roundEnded=true;$('#guessInput').disabled=true;$('#sendGuess').disabled=true;$('#feedback').textContent='انتهى الوقت!';$('#finishTurn').classList.toggle('hidden',!isHost);$('#finishTurn').textContent='الدور التالي';}
   if(d.type==='vote-recorded'){$('#voteResult').textContent='تم تسجيل تصويتك! ننتظر بقية اللاعبين.';$('#voteResult').classList.remove('hidden');$('#submitVote').disabled=true;}
@@ -165,5 +166,5 @@ $('#guessInput').addEventListener('input',()=>{if(mode==='guess'&&!roundEnded&&p
 $('#sendGuess').onclick=()=>{const val=$('#guessInput').value.trim();if(!val)return;send({type:'guess',text:val});$('#guessInput').value='';};
 $('#guessInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#sendGuess').click()});
 $('#submitVote').onclick=()=>{if(!selectedVote)return;send({type:'vote',targetId:selectedVote});$('#submitVote').disabled=true;$('#voteResult').textContent='تم إرسال تصويتك بسرية.';$('#voteResult').classList.remove('hidden');};
-$('#helpBtn').onclick=()=>$('#helpDialog').showModal();$('#closeHelp').onclick=()=>$('#helpDialog').close();
+$('#closeCorrectGuess').onclick=()=>$('#correctGuessDialog').close();$('#helpBtn').onclick=()=>$('#helpDialog').showModal();$('#closeHelp').onclick=()=>$('#helpDialog').close();
 })();
