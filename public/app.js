@@ -37,7 +37,7 @@ function connectRoom(code){
  if(socket)socket.close();
  const scheme=location.protocol==='https:'?'wss:':'ws:';
  socket=new WebSocket(scheme+'//'+location.host+'/api/rooms/'+encodeURIComponent(code)+'/ws?name='+encodeURIComponent(name()));
- socket.addEventListener('open',()=>setStatus('اتصلت بالغرفة، ننتظر تأكيد الدخول...'));
+ socket.addEventListener('open',()=>{setStatus('اتصلت بالغرفة، ننتظر تأكيد الدخول...');$('#joinRoom').disabled=false;});
  socket.addEventListener('message',event=>{
   let data;try{data=JSON.parse(event.data)}catch{return}
   if(data.type==='welcome'){room=data.code;playerId=data.playerId;players=data.players||[];$('#roomCard').classList.remove('hidden');$('#roomCodeDisplay').textContent=room;renderPlayers();setStatus('متصل الآن! شارك الرمز مع أصحابك.');}
@@ -47,8 +47,8 @@ function connectRoom(code){
   if(data.type==='guess')$('#feedback').textContent=data.player+': '+data.text;
   if(data.type==='mode'){mode=data.mode;$$('.mode-card').forEach(x=>x.classList.toggle('selected',x.dataset.mode===mode));}
  });
- socket.addEventListener('close',()=>{setStatus('انقطع الاتصال بالغرفة. حاول إعادة الانضمام.');});
- socket.addEventListener('error',()=>setStatus('تعذر الاتصال. تأكد من رمز الغرفة وأن الخادم منشور.'));
+ socket.addEventListener('close',()=>{setStatus('انقطع الاتصال بالغرفة. تأكد من الرمز وحاول مجددًا.');$('#joinRoom').disabled=false;});
+ socket.addEventListener('error',()=>{setStatus('فشل الاتصال بالغرفة. تأكد أن الغرفة موجودة وأن النشر اكتمل.');$('#joinRoom').disabled=false;});
 }
 $('#createRoom').onclick=async()=>{
  if(socket&&socket.readyState===WebSocket.OPEN){setStatus('أنت بالفعل داخل غرفة.');return}
@@ -56,7 +56,7 @@ $('#createRoom').onclick=async()=>{
  try{const response=await fetch('/api/rooms',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:name()})});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'تعذر إنشاء الغرفة');room=data.code;$('#roomCode').value=room;connectRoom(room);}
  catch(error){setStatus(error.message||'تعذر الاتصال بالخادم.');}
 };
-$('#joinRoom').onclick=()=>{const code=$('#roomCode').value.trim().toUpperCase();if(!code){setStatus('اكتب رمز الغرفة أولاً.');return}if(!/^[A-Z0-9]{6}$/.test(code)){setStatus('رمز الغرفة يتكون من ٦ أحرف أو أرقام.');return}connectRoom(code);};
+$('#joinRoom').onclick=()=>{const code=$('#roomCode').value.trim().toUpperCase();if(!code){setStatus('اكتب رمز الغرفة أولاً.');$('#roomCode').focus();return}if(!/^[A-Z0-9]{6}$/.test(code)){setStatus('رمز الغرفة لازم يكون ٦ أحرف أو أرقام إنجليزية.');$('#roomCode').focus();return}setStatus('جاري البحث عن الغرفة '+code+'...');$('#joinRoom').disabled=true;try{connectRoom(code)}catch(error){setStatus('تعذر بدء الاتصال: '+(error.message||'خطأ غير معروف'));$('#joinRoom').disabled=false}};
 $('#copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(room);$('#copyRoom').textContent='تم النسخ ✓'}catch(e){$('#copyRoom').textContent=room}};
 $$('.mode-card').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;if(socket&&socket.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:'mode',mode}));$('.mode-card').forEach(x=>x.classList.toggle('selected',x===b));$('#gamePanel').classList.remove('hidden');$('#votePanel').classList.toggle('hidden',mode!=='create');startGame();$('#gamePanel').scrollIntoView({behavior:'smooth',block:'start'})});
 function formatTime(total){const m=Math.floor(total/60),s=total%60;return m.toLocaleString('ar-SA')+':'+String(s).padStart(2,'0').replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d])}
