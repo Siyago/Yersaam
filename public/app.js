@@ -66,7 +66,7 @@ function beginGuessRound(data){
  $$$('.mode-card').forEach(x=>x.classList.toggle('selected',x.dataset.mode==='guess'));
 }
 function beginCreative(data){
- mode='create';$('#restartGameBtn').classList.add('hidden');$('#guessChat').classList.add('hidden');roundEnded=false;mySubmitted=false;secret='';creativeGallery=[];selectedVote=null;score=data.scores?.[playerId]||0;$('#score').textContent=score.toLocaleString('ar-SA');
+ mode='create';document.body.classList.add('is-drawer');$('#restartGameBtn').classList.add('hidden');$('#guessChat').classList.add('hidden');roundEnded=false;mySubmitted=false;secret='';creativeGallery=[];selectedVote=null;score=data.scores?.[playerId]||0;$('#score').textContent=score.toLocaleString('ar-SA');
  $('#gamePanel').classList.remove('hidden');$('#votePanel').classList.add('hidden');$('#modeLabel').textContent='ارسم وطبّق';$('#feedback').textContent='كل لاعب يرسم في لوحته الخاصة، وبعدها تظهر الرسومات للجميع للتقييم.';$('#promptBox').classList.remove('hidden');$('#promptCaption').textContent='موضوع الجولة';$('#prompt').textContent=data.prompt||'ارسموا نفس الفكرة';clearBoard();
  $('#turnTitle').textContent='ارسم وطبّق — لوحتك الخاصة';$('#guessInput').classList.add('hidden');$('#sendGuess').classList.add('hidden');$('#finishTurn').classList.remove('hidden');$('#finishTurn').textContent='تسليم الرسم';$('#finishTurn').disabled=false;$('#canvasHint').textContent='ارسم في مساحتك الخاصة ✨';
  $$$('.mode-card').forEach(x=>x.classList.toggle('selected',x.dataset.mode==='create'));startTimer(data.duration);
@@ -122,12 +122,12 @@ function connectRoom(code){
   if(d.type==='creative-start'){players=d.players||players;activateGameView();beginCreative(d);$('#gamePanel').scrollIntoView({behavior:'smooth',block:'start'});}
   if(d.type==='start-error'){setStatus(d.message||'تعذر بدء الجولة.');$('#startGameBtn').disabled=false;}
   if(d.type==='start-accepted'){setStatus('تم تأكيد البدء من الخادم.');$('#startGameBtn').disabled=false;}
-  if(d.type==='creative-state'){players=d.players||players;activateGameView();beginCreative(d);mySubmitted=(d.submitted||[]).includes(playerId);if(mySubmitted){$('#finishTurn').classList.add('hidden');$('#feedback').textContent='تم تسليم رسمتك — ننتظر بقية اللاعبين.';}}
+  if(d.type==='creative-state'){players=d.players||players;activateGameView();beginCreative(d);mySubmitted=(d.submitted||[]).includes(playerId);document.body.classList.toggle('is-drawer',!mySubmitted);if(mySubmitted){$('#finishTurn').classList.add('hidden');$('#feedback').textContent='تم تسليم رسمتك — ننتظر بقية اللاعبين.';}}
   if(d.type==='creative-progress'){$('#feedback').textContent='تم تسليم '+d.submitted+' من '+d.total+' رسومات.';}
   if(d.type==='gallery')showGallery(d.gallery);
   if(d.type==='correct-guess'){clearInterval(timerId);roundEnded=true;score=d.scores?.[playerId]||score;$('#feedback').textContent='🎉 '+d.player+' عرف الكلمة أولًا وحصل على '+d.earned+' نقاط!';$('#score').textContent=score.toLocaleString('ar-SA');$('#guessInput').disabled=true;$('#sendGuess').disabled=true;showCorrectGuess(d);$('#finishTurn').classList.toggle('hidden',!isHost);$('#finishTurn').textContent='الدور التالي';$('#restartGameBtn').classList.toggle('hidden',!isHost);}
   if(d.type==='wrong-guess')$('#feedback').textContent='مو هي! جرّب مرة ثانية 😄';
-  if(d.type==='round-ended'){clearInterval(timerId);roundEnded=true;$('#guessInput').disabled=true;$('#sendGuess').disabled=true;$('#feedback').textContent='انتهى الوقت!';$('#finishTurn').classList.toggle('hidden',!isHost);$('#finishTurn').textContent='الدور التالي';}
+  if(d.type==='round-ended'){clearInterval(timerId);roundEnded=true;$('#guessInput').disabled=true;$('#sendGuess').disabled=true;$('#feedback').textContent='انتهى الوقت!';$('#finishTurn').classList.toggle('hidden',!isHost);$('#finishTurn').textContent='الدور التالي';$('#restartGameBtn').classList.toggle('hidden',!isHost);}
   if(d.type==='vote-recorded'){$('#voteResult').textContent='تم تسجيل تصويتك! ننتظر بقية اللاعبين.';$('#voteResult').classList.remove('hidden');$('#submitVote').disabled=true;}
   if(d.type==='vote-results'){$('#finishTurn').classList.toggle('hidden',!isHost);$('#restartGameBtn').classList.toggle('hidden',!isHost);const entries=Object.entries(d.counts||{}).sort((a,b)=>b[1]-a[1]);const best=entries.length?entries[0][1]:0;const winners=entries.filter(x=>x[1]===best).map(([id])=>players.find(p=>p.id===id)?.name||'لاعب');$('#voteResult').textContent='انتهى التصويت! الفائز: '+(winners.join(' و ')||'لا يوجد')+' — '+best+' أصوات. '+entries.map(([id,n])=>(players.find(p=>p.id===id)?.name||'لاعب')+': '+n+' صوت').join(' · ')+' | النقاط: '+players.map(p=>p.name+' '+(d.scores?.[p.id]||0)).join(' · ');$('#voteResult').classList.remove('hidden');$('#submitVote').disabled=true;$$('.art-option').forEach(card=>{const p=players.find(x=>x.id===card.dataset.id),n=d.counts?.[card.dataset.id]||0;const label=card.querySelector('span');if(label)label.textContent=(p?.name||'لاعب')+' — '+n+' أصوات';});score=d.scores?.[playerId]||score;$('#score').textContent=score.toLocaleString('ar-SA');$('#finishTurn').textContent='جولة إبداع جديدة';$('#finishTurn').disabled=false;}
  });
@@ -155,7 +155,7 @@ $('#startGameBtn').onclick=()=>{
 };
 function submitArtwork(){
  if(mode!=='create'||mySubmitted||!canDraw())return;
- mySubmitted=true;clearInterval(timerId);$('#finishTurn').disabled=true;$('#finishTurn').classList.add('hidden');$('#feedback').textContent='جاري تسليم رسمتك...';
+ mySubmitted=true;document.body.classList.remove('is-drawer');clearInterval(timerId);$('#finishTurn').disabled=true;$('#finishTurn').classList.add('hidden');$('#feedback').textContent='جاري تسليم رسمتك...';
  try{send({type:'creative-submit',image:canvas.toDataURL('image/png')});}catch(e){mySubmitted=false;$('#feedback').textContent='تعذر تسليم الرسمة. حاول مرة أخرى.';}
 }
 $('#restartGameBtn').onclick=()=>{if(isHost&&roundEnded){$('#restartGameBtn').disabled=true;send({type:'restart-game',words});setTimeout(()=>$('#restartGameBtn').disabled=false,4000);}};
