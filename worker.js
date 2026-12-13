@@ -25,7 +25,7 @@ export class Room{
  }
  async fetch(request){
   const url=new URL(request.url);
-  if(url.pathname==="/init"&&request.method==="POST"){if(await this.read())return json({ok:false},409);const b=await request.json();await this.ctx.storage.put("room",{code:b.code,players:[],hostId:null,mode:"guess",turn:0,round:0,secret:"",scores:{},duration:120,artworks:{},votes:{},roundEnded:false});return json({ok:true},201);}
+  if(url.pathname==="/init"&&request.method==="POST"){if(await this.read())return json({ok:false},409);const b=await request.json();await this.ctx.storage.put("room",{code:b.code,players:[],hostId:null,mode:"guess",turn:0,round:0,secret:"",scores:{},duration:120,artworks:{},votes:{},gallery:[],voteClosed:false,roundEnded:false});return json({ok:true},201);}
   if(request.headers.get("Upgrade")!=="websocket")return json({ok:false,error:"WebSocket مطلوب"},426);
   const room=await this.read();if(!room)return json({ok:false,error:"الغرفة غير موجودة"},404);room.scores||={};room.artworks||={};room.votes||={};room.turn??=0;room.round??=0;room.duration??=120;room.roundEnded??=false;
   const name=(url.searchParams.get("name")||"رسّام").trim().slice(0,18)||"رسّام";
