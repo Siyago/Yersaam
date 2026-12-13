@@ -27,7 +27,7 @@ export class Room{
   const url=new URL(request.url);
   if(url.pathname==="/init"&&request.method==="POST"){if(await this.read())return json({ok:false},409);const b=await request.json();await this.ctx.storage.put("room",{code:b.code,players:[],hostId:null,mode:"guess",turn:0,round:0,secret:"",scores:{},duration:120,artworks:{},votes:{},roundEnded:false});return json({ok:true},201);}
   if(request.headers.get("Upgrade")!=="websocket")return json({ok:false,error:"WebSocket مطلوب"},426);
-  const room=await this.read();if(!room)return json({ok:false,error:"الغرفة غير موجودة"},404);
+  const room=await this.read();if(!room)return json({ok:false,error:"الغرفة غير موجودة"},404);room.scores||={};room.artworks||={};room.votes||={};room.turn??=0;room.round??=0;room.duration??=120;room.roundEnded??=false;
   const name=(url.searchParams.get("name")||"رسّام").trim().slice(0,18)||"رسّام";
   if(this.ctx.getWebSockets().length>=4)return json({ok:false,error:"الغرفة مكتملة (٤ لاعبين)."},409);
   const pair=new WebSocketPair(),client=pair[0],server=pair[1],playerId=crypto.randomUUID();
@@ -42,7 +42,7 @@ export class Room{
  }
  async webSocketMessage(ws,message){
   let d;try{d=JSON.parse(message);}catch{return;}
-  const a=ws.deserializeAttachment()||{},room=await this.read();if(!room)return;
+  const a=ws.deserializeAttachment()||{},room=await this.read();if(!room)return;room.scores||={};room.artworks||={};room.votes||={};room.turn??=0;room.round??=0;room.duration??=120;room.roundEnded??=false;
   const host=a.playerId===room.hostId,player=room.players.find(p=>p.id===a.playerId);
   const norm=s=>String(s||"").normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g,"").toLowerCase();
   if(d.type==="start-game"&&host&&["guess","create"].includes(d.mode)){
@@ -60,7 +60,7 @@ export class Room{
   }
   if(d.type==="end-round"&&host&&room.mode==="guess"&&!room.roundEnded){room.roundEnded=true;await this.ctx.storage.put("room",room);this.broadcast({type:"round-ended",reason:"time"});return;}
   if(d.type==="stroke"&&room.round>0&&!room.roundEnded){
-   if(room.mode==="guess"&&room.players[room.turn]?.id!==a.playerId)return;
+   if(room.mode!=="guess"||room.players[room.turn]?.id!==a.playerId)return;
    const clean={type:"stroke",x1:Number(d.x1),y1:Number(d.y1),x2:Number(d.x2),y2:Number(d.y2),color:String(d.color||"#28263b").slice(0,20),width:Math.max(1,Math.min(120,Number(d.width)||4)),tool:d.tool==="eraser"?"eraser":d.tool==="marker"?"marker":"pen"};
    if(Object.values(clean).some(v=>typeof v==="number"&&!Number.isFinite(v)))return;this.broadcast(clean,ws);return;
   }
