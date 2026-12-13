@@ -68,8 +68,13 @@ export class Room{
    if(Object.values(clean).some(v=>typeof v==="number"&&!Number.isFinite(v)))return;this.broadcast(clean,ws);return;
   }
   if(d.type==="clear"&&room.mode==="guess"&&room.players[room.turn]?.id===a.playerId&&!room.roundEnded){this.broadcast({type:"clear"},ws);return;}
+  if(d.type==="guess-typing"&&room.mode==="guess"&&room.players[room.turn]?.id!==a.playerId&&!room.roundEnded){
+   const text=String(d.text||"").slice(0,50);
+   this.broadcast({type:"guess-typing",playerId:a.playerId,name:player?.name||"لاعب",text});return;
+  }
   if(d.type==="guess"&&room.mode==="guess"&&room.players[room.turn]?.id!==a.playerId&&!room.roundEnded){
-   const guess=String(d.text||"").trim().slice(0,80);if(!guess)return;
+   const guess=String(d.text||"").trim().slice(0,50);if(!guess)return;
+   this.broadcast({type:"guess-message",playerId:a.playerId,name:player?.name||"لاعب",text:guess});
    if(norm(guess)===norm(room.secret)){room.roundEnded=true;room.scores[a.playerId]=(room.scores[a.playerId]||0)+10;await this.ctx.storage.put("room",room);this.broadcast({type:"correct-guess",playerId:a.playerId,player:player?.name||"لاعب",earned:10,scores:room.scores,round:room.round});}
    else this.send(ws,{type:"wrong-guess"});return;
   }
