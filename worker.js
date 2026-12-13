@@ -37,7 +37,7 @@ export class Room{
   await this.ctx.storage.put("room",room);
   this.send(server,{type:"welcome",code:room.code,playerId,isHost:room.hostId===playerId,players:room.players,mode:room.mode,started:room.round>0});
   this.broadcast({type:"players",players:room.players,hostId:room.hostId});
-  if(room.round>0){if(room.mode==="guess"){await this.sendRound(room,server);if(room.roundEnded)this.send(server,{type:"round-ended",reason:"ended"});}else if(room.roundEnded){const gallery=room.gallery?.length?room.gallery:this.galleryFor(room);this.send(server,{type:"gallery",gallery});}else this.send(server,{type:"creative-state",submitted:Object.keys(room.artworks||{}),players:room.players,duration:room.duration,prompt:room.prompt});}
+  if(room.round>0){if(room.mode==="guess"){await this.sendRound(room,server);if(room.roundEnded)this.send(server,{type:"round-ended",reason:"ended"});}else if(room.roundEnded){const gallery=room.gallery?.length?room.gallery:this.galleryFor(room);this.send(server,{type:"gallery",gallery});}else this.send(server,{type:"creative-state",submitted:Object.keys(room.artworks||{}),players:room.players,duration:room.duration,prompt:room.prompt,scores:room.scores});}
   return new Response(null,{status:101,webSocket:client});
  }
  async webSocketMessage(ws,message){
@@ -47,10 +47,10 @@ export class Room{
   const norm=s=>String(s||"").normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g,"").toLowerCase();
   if(d.type==="start-game"&&host&&["guess","create"].includes(d.mode)){
    if(room.players.length<2)return;
-   room.mode=d.mode;room.round=1;room.turn=0;room.duration=Math.max(60,Math.min(1800,Number(d.duration)||120));room.roundEnded=false;room.voteClosed=false;room.scores={};room.players.forEach(p=>room.scores[p.id]=0);room.artworks={};room.votes={};room.gallery=[];
+   const continueCreative=d.mode==="create"&&room.mode==="create"&&room.round>0&&room.voteClosed;room.mode=d.mode;room.round=continueCreative?room.round+1:1;room.turn=0;room.duration=Math.max(60,Math.min(1800,Number(d.duration)||120));room.roundEnded=false;room.voteClosed=false;if(!continueCreative){room.scores={};room.players.forEach(p=>room.scores[p.id]=0);}room.artworks={};room.votes={};room.gallery=[];
    const pool=Array.isArray(d.words)?d.words.map(x=>String(x).slice(0,60)).filter(Boolean):[];if(!pool.length)return;if(d.mode==="guess")room.secret=pool[Math.floor(Math.random()*pool.length)];else room.prompt=pool[Math.floor(Math.random()*pool.length)];
    await this.ctx.storage.put("room",room);
-   if(d.mode==="guess")await this.sendRound(room);else this.broadcast({type:"creative-start",round:room.round,duration:room.duration,players:room.players,prompt:room.prompt});
+   if(d.mode==="guess")await this.sendRound(room);else this.broadcast({type:"creative-start",round:room.round,duration:room.duration,players:room.players,prompt:room.prompt,scores:room.scores});
    return;
   }
   if(d.type==="next-turn"&&host&&room.mode==="guess"&&room.roundEnded){
