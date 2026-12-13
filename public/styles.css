@@ -48,3 +48,6 @@ body.host-room .modes{display:block;margin:14px 0 24px}
 body.host-room #lobby .section-head h2{font-size:21px}
 body.in-game #lobby,body.in-game .modes,body.in-game .hero{display:none!important}
 body.in-game #gamePanel,body.in-game #votePanel{margin-top:18px}
+
+/* Mode selection is available only in the host's room setup view */
+.modes{display:none}
