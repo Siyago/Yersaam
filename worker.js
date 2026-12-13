@@ -1,74 +1,89 @@
-const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-function makeCode(){const bytes=new Uint8Array(6);crypto.getRandomValues(bytes);return [...bytes].map(b=>CODE_CHARS[b%CODE_CHARS.length]).join("");}
+const CODE_CHARS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function makeCode(){const b=new Uint8Array(6);crypto.getRandomValues(b);return [...b].map(x=>CODE_CHARS[x%CODE_CHARS.length]).join("");}
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});}
-export default {
- async fetch(request,env){
-  const url=new URL(request.url);
-  if(url.pathname==="/api/health") return json({ok:true,service:"yersaam-realtime"});
-  if(url.pathname==="/api/rooms" && request.method==="POST"){
-   let body={};try{body=await request.json()}catch{}
-   const name=String(body.name||"رسّام").trim().slice(0,18)||"رسّام";
-   for(let i=0;i<5;i++){
-    const code=makeCode(),id=env.ROOMS.idFromName(code),stub=env.ROOMS.get(id);
-    const r=await stub.fetch("https://room.internal/init",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code,hostName:name})});
-    if(r.status===201)return json({ok:true,code});
-   }
-   return json({ok:false,error:"تعذر إنشاء الغرفة، حاول مرة ثانية."},503);
-  }
-  const match=url.pathname.match(/^\/api\/rooms\/([A-Z0-9]{6})\/ws$/i);
-  if(match){
-   const code=match[1].toUpperCase(),id=env.ROOMS.idFromName(code),stub=env.ROOMS.get(id);
-   return stub.fetch(request);
-  }
-  return env.ASSETS.fetch(request);
+export default {async fetch(request,env){
+ const url=new URL(request.url);
+ if(url.pathname==="/api/health")return json({ok:true,service:"yersaam-realtime"});
+ if(url.pathname==="/api/rooms"&&request.method==="POST"){
+  let body={};try{body=await request.json()}catch{}
+  const name=String(body.name||"رسّام").trim().slice(0,18)||"رسّام";
+  for(let i=0;i<5;i++){const code=makeCode(),stub=env.ROOMS.get(env.ROOMS.idFromName(code));const r=await stub.fetch("https://room.internal/init",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code,hostName:name})});if(r.status===201)return json({ok:true,code});}
+  return json({ok:false,error:"تعذر إنشاء الغرفة، حاول مرة ثانية."},503);
  }
-};
-export class Room {
+ const m=url.pathname.match(/^\/api\/rooms\/([A-Z0-9]{6})\/ws$/i);
+ if(m)return env.ROOMS.get(env.ROOMS.idFromName(m[1].toUpperCase())).fetch(request);
+ return env.ASSETS.fetch(request);
+}};
+export class Room{
  constructor(ctx,env){this.ctx=ctx;this.env=env;}
  async read(){return await this.ctx.storage.get("room");}
+ send(ws,data){try{ws.send(JSON.stringify(data));}catch{}}
+ broadcast(data,except=null){for(const ws of this.ctx.getWebSockets())if(ws!==except)this.send(ws,data);}
+ async sendRound(room){
+  const drawer=room.players[room.turn]||null;
+  for(const ws of this.ctx.getWebSockets()){const a=ws.deserializeAttachment()||{};this.send(ws,{type:"round",mode:room.mode,round:room.round,turn:room.turn,drawerId:drawer?.id,drawerName:drawer?.name,secret:a.playerId===drawer?.id?room.secret:null,scores:room.scores,players:room.players,duration:room.duration});}
+ }
  async fetch(request){
   const url=new URL(request.url);
-  if(url.pathname==="/init" && request.method==="POST"){
-   const old=await this.read();if(old)return json({ok:false},409);
-   const body=await request.json();
-   await this.ctx.storage.put("room",{code:body.code,players:[],mode:"guess",createdAt:Date.now()});
-   return json({ok:true},201);
-  }
+  if(url.pathname==="/init"&&request.method==="POST"){if(await this.read())return json({ok:false},409);const b=await request.json();await this.ctx.storage.put("room",{code:b.code,players:[],hostId:null,mode:"guess",turn:0,round:0,secret:"",scores:{},duration:120,artworks:{},votes:{},roundEnded:false});return json({ok:true},201);}
   if(request.headers.get("Upgrade")!=="websocket")return json({ok:false,error:"WebSocket مطلوب"},426);
   const room=await this.read();if(!room)return json({ok:false,error:"الغرفة غير موجودة"},404);
   const name=(url.searchParams.get("name")||"رسّام").trim().slice(0,18)||"رسّام";
-  const sockets=this.ctx.getWebSockets();
-  if(sockets.length>=4)return json({ok:false,error:"الغرفة مكتملة (٤ لاعبين)."},409);
+  if(this.ctx.getWebSockets().length>=4)return json({ok:false,error:"الغرفة مكتملة (٤ لاعبين)."},409);
   const pair=new WebSocketPair(),client=pair[0],server=pair[1],playerId=crypto.randomUUID();
-  server.serializeAttachment({playerId,name});
-  this.ctx.acceptWebSocket(server);
-  room.players.push({id:playerId,name});
+  server.serializeAttachment({playerId,name});this.ctx.acceptWebSocket(server);
+  room.players.push({id:playerId,name});if(!room.hostId)room.hostId=playerId;
+  if(room.scores[playerId]===undefined)room.scores[playerId]=0;
   await this.ctx.storage.put("room",room);
-  server.send(JSON.stringify({type:"welcome",code:room.code,playerId,players:room.players,mode:room.mode}));
-  this.broadcast({type:"players",players:room.players},server);
+  this.send(server,{type:"welcome",code:room.code,playerId,isHost:room.hostId===playerId,players:room.players,mode:room.mode,started:room.round>0});
+  this.broadcast({type:"players",players:room.players,hostId:room.hostId});
+  if(room.round>0){if(room.mode==="guess")await this.sendRound(room);else this.send(server,{type:"creative-state",submitted:Object.keys(room.artworks||{}),players:room.players});}
   return new Response(null,{status:101,webSocket:client});
  }
- broadcast(data,except=null){const msg=JSON.stringify(data);for(const ws of this.ctx.getWebSockets()){if(ws!==except){try{ws.send(msg)}catch{}}}}
  async webSocketMessage(ws,message){
-  let data;try{data=JSON.parse(message)}catch{return}
-  const attachment=ws.deserializeAttachment()||{};
-  if(data.type==="stroke"){
-   const clean={type:"stroke",x1:Number(data.x1),y1:Number(data.y1),x2:Number(data.x2),y2:Number(data.y2),color:String(data.color||"#28263b").slice(0,20),width:Math.max(1,Math.min(120,Number(data.width)||4)),tool:data.tool==="eraser"?"eraser":data.tool==="marker"?"marker":"pen"};
-   if(Object.values(clean).some(v=>typeof v==="number"&&!Number.isFinite(v)))return;
-   this.broadcast(clean,ws);return;
-  }
-  if(data.type==="clear"){this.broadcast({type:"clear",by:attachment.playerId},ws);return;}
-  if(data.type==="guess"){const text=String(data.text||"").trim().slice(0,80);if(text)this.broadcast({type:"guess",player:attachment.name,text},ws);return;}
-  if(data.type==="mode" && (data.mode==="guess"||data.mode==="create")){
-   const room=await this.read();if(room){room.mode=data.mode;await this.ctx.storage.put("room",room);this.broadcast({type:"mode",mode:room.mode});}return;
-  }
- }
- async remove(ws){
+  let d;try{d=JSON.parse(message);}catch{return;}
   const a=ws.deserializeAttachment()||{},room=await this.read();if(!room)return;
-  room.players=room.players.filter(p=>p.id!==a.playerId);await this.ctx.storage.put("room",room);
-  this.broadcast({type:"players",players:room.players});
-  if(room.players.length===0)await this.ctx.storage.delete("room");
+  const host=a.playerId===room.hostId,player=room.players.find(p=>p.id===a.playerId);
+  const norm=s=>String(s||"").normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g,"").toLowerCase();
+  if(d.type==="start-game"&&host&&["guess","create"].includes(d.mode)){
+   if(room.players.length<2)return;
+   room.mode=d.mode;room.round=1;room.turn=0;room.duration=Math.max(60,Math.min(1800,Number(d.duration)||120));room.roundEnded=false;room.scores={};room.players.forEach(p=>room.scores[p.id]=0);room.artworks={};room.votes={};
+   if(d.mode==="guess"){const pool=Array.isArray(d.words)?d.words.map(x=>String(x).slice(0,60)).filter(Boolean):[];if(!pool.length)return;room.secret=pool[Math.floor(Math.random()*pool.length)];}
+   await this.ctx.storage.put("room",room);
+   if(d.mode==="guess")await this.sendRound(room);else this.broadcast({type:"creative-start",round:room.round,duration:room.duration,players:room.players});
+   return;
+  }
+  if(d.type==="next-turn"&&host&&room.mode==="guess"&&room.roundEnded){
+   room.turn=(room.turn+1)%room.players.length;room.round++;room.roundEnded=false;
+   const pool=Array.isArray(d.words)?d.words.map(x=>String(x).slice(0,60)).filter(Boolean):[];if(!pool.length)return;
+   room.secret=pool[Math.floor(Math.random()*pool.length)];await this.ctx.storage.put("room",room);await this.sendRound(room);return;
+  }
+  if(d.type==="end-round"&&host&&room.mode==="guess"&&!room.roundEnded){room.roundEnded=true;await this.ctx.storage.put("room",room);this.broadcast({type:"round-ended",reason:"time"});return;}
+  if(d.type==="stroke"&&room.round>0&&!room.roundEnded){
+   if(room.mode==="guess"&&room.players[room.turn]?.id!==a.playerId)return;
+   const clean={type:"stroke",x1:Number(d.x1),y1:Number(d.y1),x2:Number(d.x2),y2:Number(d.y2),color:String(d.color||"#28263b").slice(0,20),width:Math.max(1,Math.min(120,Number(d.width)||4)),tool:d.tool==="eraser"?"eraser":d.tool==="marker"?"marker":"pen"};
+   if(Object.values(clean).some(v=>typeof v==="number"&&!Number.isFinite(v)))return;this.broadcast(clean,ws);return;
+  }
+  if(d.type==="clear"&&room.mode==="guess"&&room.players[room.turn]?.id===a.playerId&&!room.roundEnded){this.broadcast({type:"clear"},ws);return;}
+  if(d.type==="guess"&&room.mode==="guess"&&room.players[room.turn]?.id!==a.playerId&&!room.roundEnded){
+   const guess=String(d.text||"").trim().slice(0,80);if(!guess)return;
+   if(norm(guess)===norm(room.secret)){room.roundEnded=true;room.scores[a.playerId]=(room.scores[a.playerId]||0)+10;await this.ctx.storage.put("room",room);this.broadcast({type:"correct-guess",playerId:a.playerId,player:player?.name||"لاعب",earned:10,scores:room.scores,round:room.round});}
+   else this.send(ws,{type:"wrong-guess"});return;
+  }
+  if(d.type==="creative-submit"&&room.mode==="create"&&!room.roundEnded&&!room.artworks[a.playerId]){
+   const data=String(d.image||"");if(!data.startsWith("data:image/png;base64,")||data.length>1800000)return;
+   room.artworks[a.playerId]=data;await this.ctx.storage.put("room",room);
+   this.broadcast({type:"creative-progress",submitted:Object.keys(room.artworks).length,total:room.players.length});
+   if(room.players.every(p=>room.artworks[p.id])){room.roundEnded=true;await this.ctx.storage.put("room",room);const gallery=room.players.map((p,i)=>({id:p.id,name:p.name,image:room.artworks[p.id],index:i}));this.broadcast({type:"gallery",gallery});}
+   return;
+  }
+  if(d.type==="vote"&&room.mode==="create"&&room.roundEnded&&room.artworks[d.targetId]&&d.targetId!==a.playerId&&!room.votes[a.playerId]){
+   room.votes[a.playerId]=d.targetId;await this.ctx.storage.put("room",room);
+   if(room.players.every(p=>room.votes[p.id])){const counts={};Object.values(room.votes).forEach(id=>counts[id]=(counts[id]||0)+1);for(const [id,n] of Object.entries(counts))room.scores[id]=(room.scores[id]||0)+n*5;await this.ctx.storage.put("room",room);this.broadcast({type:"vote-results",counts,scores:room.scores,players:room.players});}
+   else this.send(ws,{type:"vote-recorded"});return;
+  }
  }
+ async remove(ws){const a=ws.deserializeAttachment()||{},room=await this.read();if(!room)return;room.players=room.players.filter(p=>p.id!==a.playerId);if(room.hostId===a.playerId)room.hostId=room.players[0]?.id||null;delete room.artworks?.[a.playerId];delete room.votes?.[a.playerId];await this.ctx.storage.put("room",room);this.broadcast({type:"players",players:room.players,hostId:room.hostId});if(!room.players.length)await this.ctx.storage.delete("room");}
  async webSocketClose(ws){await this.remove(ws);}
  async webSocketError(ws){await this.remove(ws);}
 }
