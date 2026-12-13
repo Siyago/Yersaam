@@ -46,11 +46,14 @@ export class Room{
   const host=a.playerId===room.hostId,player=room.players.find(p=>p.id===a.playerId);
   const norm=s=>String(s||"").normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g,"").toLowerCase();
   if(d.type==="start-game"&&host&&["guess","create"].includes(d.mode)){
-   if(room.players.length<2)return;
+   if(room.players.length<2){this.send(ws,{type:"start-error",message:"لازم يدخل لاعب ثانٍ على الأقل قبل بدء اللعبة.",players:room.players.length});return;}
+   const pool=Array.isArray(d.words)?d.words.map(x=>String(x).slice(0,60)).filter(Boolean):[];
+   if(!pool.length){this.send(ws,{type:"start-error",message:"قائمة الكلمات غير متاحة. حدّث الصفحة وحاول مجددًا."});return;}
    const continueCreative=d.mode==="create"&&room.mode==="create"&&room.round>0&&room.voteClosed;room.mode=d.mode;room.round=continueCreative?room.round+1:1;room.turn=0;room.duration=Math.max(60,Math.min(1800,Number(d.duration)||120));room.roundEnded=false;room.voteClosed=false;if(!continueCreative){room.scores={};room.players.forEach(p=>room.scores[p.id]=0);}room.artworks={};room.votes={};room.gallery=[];room.voteCounts={};
-   const pool=Array.isArray(d.words)?d.words.map(x=>String(x).slice(0,60)).filter(Boolean):[];if(!pool.length)return;if(d.mode==="guess")room.secret=pool[Math.floor(Math.random()*pool.length)];else room.prompt=pool[Math.floor(Math.random()*pool.length)];
+   if(d.mode==="guess")room.secret=pool[Math.floor(Math.random()*pool.length)];else room.prompt=pool[Math.floor(Math.random()*pool.length)];
    await this.ctx.storage.put("room",room);
    if(d.mode==="guess")await this.sendRound(room);else this.broadcast({type:"creative-start",round:room.round,duration:room.duration,players:room.players,prompt:room.prompt,scores:room.scores});
+   this.send(ws,{type:"start-accepted",mode:d.mode,round:room.round});
    return;
   }
   if(d.type==="next-turn"&&host&&room.mode==="guess"&&room.roundEnded){
