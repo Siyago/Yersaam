@@ -19,7 +19,7 @@ export class Room{
  async read(){return await this.ctx.storage.get("room");}
  send(ws,data){try{ws.send(JSON.stringify(data));}catch{}}
  broadcast(data,except=null){for(const ws of this.ctx.getWebSockets())if(ws!==except)this.send(ws,data);}
- async sendRound(room,only=null){
+ galleryFor(room){const items=room.players.filter(p=>room.artworks[p.id]).map(p=>({id:p.id,image:room.artworks[p.id]}));for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;} async sendRound(room,only=null){
   const drawer=room.players[room.turn]||null;
   for(const ws of this.ctx.getWebSockets()){if(only&&ws!==only)continue;const a=ws.deserializeAttachment()||{};this.send(ws,{type:"round",mode:room.mode,round:room.round,turn:room.turn,drawerId:drawer?.id,drawerName:drawer?.name,secret:a.playerId===drawer?.id?room.secret:null,scores:room.scores,players:room.players,duration:room.duration});}
  }
@@ -37,7 +37,7 @@ export class Room{
   await this.ctx.storage.put("room",room);
   this.send(server,{type:"welcome",code:room.code,playerId,isHost:room.hostId===playerId,players:room.players,mode:room.mode,started:room.round>0});
   this.broadcast({type:"players",players:room.players,hostId:room.hostId});
-  if(room.round>0){if(room.mode==="guess"){await this.sendRound(room,server);if(room.roundEnded)this.send(server,{type:"round-ended",reason:"ended"});}else if(room.roundEnded){const gallery=room.players.filter(p=>room.artworks[p.id]).map((p,i)=>({id:p.id,name:p.name,image:room.artworks[p.id],index:i}));this.send(server,{type:"gallery",gallery});}else this.send(server,{type:"creative-state",submitted:Object.keys(room.artworks||{}),players:room.players,duration:room.duration});}
+  if(room.round>0){if(room.mode==="guess"){await this.sendRound(room,server);if(room.roundEnded)this.send(server,{type:"round-ended",reason:"ended"});}else if(room.roundEnded){const gallery=this.galleryFor(room);this.send(server,{type:"gallery",gallery});}else this.send(server,{type:"creative-state",submitted:Object.keys(room.artworks||{}),players:room.players,duration:room.duration});}
   return new Response(null,{status:101,webSocket:client});
  }
  async webSocketMessage(ws,message){
@@ -48,9 +48,9 @@ export class Room{
   if(d.type==="start-game"&&host&&["guess","create"].includes(d.mode)){
    if(room.players.length<2)return;
    room.mode=d.mode;room.round=1;room.turn=0;room.duration=Math.max(60,Math.min(1800,Number(d.duration)||120));room.roundEnded=false;room.scores={};room.players.forEach(p=>room.scores[p.id]=0);room.artworks={};room.votes={};
-   if(d.mode==="guess"){const pool=Array.isArray(d.words)?d.words.map(x=>String(x).slice(0,60)).filter(Boolean):[];if(!pool.length)return;room.secret=pool[Math.floor(Math.random()*pool.length)];}
+   const pool=Array.isArray(d.words)?d.words.map(x=>String(x).slice(0,60)).filter(Boolean):[];if(!pool.length)return;if(d.mode==="guess")room.secret=pool[Math.floor(Math.random()*pool.length)];else room.prompt=pool[Math.floor(Math.random()*pool.length)];
    await this.ctx.storage.put("room",room);
-   if(d.mode==="guess")await this.sendRound(room);else this.broadcast({type:"creative-start",round:room.round,duration:room.duration,players:room.players});
+   if(d.mode==="guess")await this.sendRound(room);else this.broadcast({type:"creative-start",round:room.round,duration:room.duration,players:room.players,prompt:room.prompt});
    return;
   }
   if(d.type==="next-turn"&&host&&room.mode==="guess"&&room.roundEnded){
@@ -74,7 +74,7 @@ export class Room{
    const data=String(d.image||"");if(!data.startsWith("data:image/png;base64,")||data.length>1800000)return;
    room.artworks[a.playerId]=data;await this.ctx.storage.put("room",room);
    this.broadcast({type:"creative-progress",submitted:Object.keys(room.artworks).length,total:room.players.length});
-   if(room.players.every(p=>room.artworks[p.id])){room.roundEnded=true;await this.ctx.storage.put("room",room);const gallery=room.players.map((p,i)=>({id:p.id,name:p.name,image:room.artworks[p.id],index:i}));this.broadcast({type:"gallery",gallery});}
+   if(room.players.every(p=>room.artworks[p.id])){room.roundEnded=true;await this.ctx.storage.put("room",room);const gallery=this.galleryFor(room);this.broadcast({type:"gallery",gallery});}
    return;
   }
   if(d.type==="vote"&&room.mode==="create"&&room.roundEnded&&room.artworks[d.targetId]&&d.targetId!==a.playerId&&!room.votes[a.playerId]){
